@@ -47,6 +47,32 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * Add your debug SHA-1 to the Android app in Project settings (needed for Google sign in)
 * Deploy the rules: `firebase deploy --only firestore:rules,storage`
 
+## Seed data
+
+The `seed/` script adds 60 sample homes so the app has something to browse.
+
+* 5 cities around Atlanta (Atlanta, Decatur, Marietta, Smyrna, Alpharetta), 12 homes each
+* 54 published, 3 drafts, 3 sold, from 4 demo sellers
+* Prices come from $ per sq ft for the city, then type, age, and lot size, plus a little random noise. This gives Similar Homes real patterns to find
+* A few homes are missing year built, sq ft, or a map spot on purpose, like real listings
+* Each home gets 3 photos and a couple of open viewing times in the next two weeks
+* The same homes come out every time, and they are saved in `seed/homes.json`
+* Photos are real house photos from Wikimedia Commons that are CC0 or public domain, so there is no copyright problem. `seed/photos/CREDITS.md` lists where each one came from
+* The cover is the outside of the home (an apartment building for condos), then a living room, then a kitchen, bedroom, or dining room
+* Run `node fetch_photos.js` in `seed/` to download them first. If they aren't there, the script draws simple pictures instead
+* Running it again replaces the old sample homes, it doesn't add more
+
+To run it on the real project:
+
+* In the Firebase console go to Project settings, Service accounts, Generate new private key. Save it as `seed/service-account.json` (it is in .gitignore, never commit it)
+* `cd seed`, `npm install`, and `node fetch_photos.js`
+* Pick a password for the demo accounts: `$env:SEED_PASSWORD = "your-password"` in PowerShell
+* `npm run seed -- --yes`
+* Demo logins are seller1@example.com to seller4@example.com and demobuyer@example.com, with that password
+* If one of those emails already has a real account, the script leaves it alone and skips it
+* To remove the sample homes: `npm run seed -- --reset --yes`
+* To try it on the emulator first: `npm run seed:emulator`
+
 ## Security rules
 
 All of these are in `firestore.rules` and `storage.rules`.
@@ -60,7 +86,7 @@ All of these are in `firestore.rules` and `storage.rules`.
 * Viewings can only be booked by a Cloud Function, so two people can't grab the same time slot
 * A buyer can cancel a viewing. A seller can confirm, decline, or cancel. Nothing else can change
 * Photos must be images under 5 MB, and only the owner can upload them
-* There are 56 tests for these rules in `rules_test/`. They check that the allowed things work and the blocked things really get blocked, like a buyer making a listing, someone outside a chat reading it, or a buyer booking a slot directly
+* There are 57 tests for these rules in `rules_test/`. One checks that all 60 sample homes would pass the listing rules. They check that the allowed things work and the blocked things really get blocked, like a buyer making a listing, someone outside a chat reading it, or a buyer booking a slot directly
 
 ## Firestore indexes
 
@@ -82,6 +108,7 @@ These are in `firestore.indexes.json`.
 * `lib/data/` - talks to Firebase (auth, users, listings) and the geocoder
 * `lib/features/` - one folder per part of the app (auth, browse, listing, saved, messages, viewings, seller, profile)
 * `rules_test/` - security rules tests that run in the Firebase emulator
+* `seed/` - script that adds the 60 sample homes
 * `docs/` - proposal and wireframes
 
 ## Known limitations

@@ -1,0 +1,12 @@
+{
+  "name": "house-business-seed",
+  "private": true,
+  "description": "Puts 60 sample homes into Firebase. See the Seed data section in the README.",
+  "scripts": {
+    "seed": "node seed.js",
+    "seed:emulator": "firebase emulators:exec --only firestore,auth,storage --project demo-housebusiness \"node seed.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

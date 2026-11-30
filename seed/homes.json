@@ -1,0 +1,1596 @@
+[
+  {
+    "id": "seed-001",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Move-in ready 4 bed house with pool",
+    "description": "Move-in ready 4 bedroom, 3.5 bath house in Atlanta. About 2,080 sq ft, built in 1961. Has garage, pool, yard. Message the seller to book a viewing.",
+    "price": 675000,
+    "type": "house",
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 2080,
+    "yearBuilt": 1961,
+    "lotSize": 0.29,
+    "address": "108 Ponce de Leon Ave",
+    "city": "Atlanta",
+    "zip": "30309",
+    "location": {
+      "lat": 33.764405,
+      "lng": -84.372097
+    },
+    "amenities": [
+      "Garage",
+      "Pool",
+      "Yard",
+      "Fireplace",
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-002",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Charming 2 bed condo in Decatur",
+    "description": "Charming 2 bedroom, 1 bath condo in Decatur. About 1,390 sq ft, built in 2001. Has central air, laundry, pets allowed. Message the seller to book a viewing.",
+    "price": 435000,
+    "type": "condo",
+    "beds": 2,
+    "baths": 1,
+    "sqft": 1390,
+    "yearBuilt": 2001,
+    "lotSize": null,
+    "address": "2035 Briarcliff Rd",
+    "city": "Decatur",
+    "zip": "30033",
+    "location": {
+      "lat": 33.783623,
+      "lng": -84.289841
+    },
+    "amenities": [
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-003",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Updated 5 bed house in Marietta",
+    "description": "Updated 5 bedroom, 5 bath house in Marietta. About 3,580 sq ft, built in 2012. Message the seller to book a viewing.",
+    "price": 839900,
+    "type": "house",
+    "beds": 5,
+    "baths": 5,
+    "sqft": 3580,
+    "yearBuilt": 2012,
+    "lotSize": 0.33,
+    "address": "3398 Briarcliff Rd",
+    "city": "Marietta",
+    "zip": "30062",
+    "location": {
+      "lat": 33.94627,
+      "lng": -84.574244
+    },
+    "amenities": []
+  },
+  {
+    "id": "seed-004",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Move-in ready 5 bed house with big yard",
+    "description": "Move-in ready 5 bedroom, 4 bath house in Smyrna. About 3,490 sq ft, built in 1962. Has yard, laundry, solar. Message the seller to book a viewing.",
+    "price": 814900,
+    "type": "house",
+    "beds": 5,
+    "baths": 4,
+    "sqft": 3490,
+    "yearBuilt": 1962,
+    "lotSize": 0.47,
+    "address": "4341 Briarcliff Rd",
+    "city": "Smyrna",
+    "zip": "30082",
+    "location": {
+      "lat": 33.898498,
+      "lng": -84.538121
+    },
+    "amenities": [
+      "Yard",
+      "Laundry",
+      "Solar"
+    ]
+  },
+  {
+    "id": "seed-005",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Move-in ready 2 bed condo in Alpharetta",
+    "description": "Move-in ready 2 bedroom, 1 bath condo in Alpharetta. About 1,130 sq ft, built in 1994. Has fireplace. Message the seller to book a viewing.",
+    "price": 330000,
+    "type": "condo",
+    "beds": 2,
+    "baths": 1,
+    "sqft": 1130,
+    "yearBuilt": null,
+    "lotSize": null,
+    "address": "3584 Juniper St",
+    "city": "Alpharetta",
+    "zip": "30004",
+    "location": {
+      "lat": 34.060116,
+      "lng": -84.28899
+    },
+    "amenities": [
+      "Fireplace"
+    ]
+  },
+  {
+    "id": "seed-006",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Bright 4 bed house with big yard",
+    "description": "Bright 4 bedroom, 3.5 bath house in Atlanta. About 2,610 sq ft, built in 1995. Has garage, yard, basement. Message the seller to book a viewing.",
+    "price": 869900,
+    "type": "house",
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 2610,
+    "yearBuilt": 1995,
+    "lotSize": 0.28,
+    "address": "1320 Highland Ave",
+    "city": "Atlanta",
+    "zip": "30309",
+    "location": {
+      "lat": 33.762027,
+      "lng": -84.408244
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Basement",
+      "Fireplace",
+      "Central air"
+    ]
+  },
+  {
+    "id": "seed-007",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Modern 1 bed apartment in Decatur",
+    "description": "Modern 1 bedroom, 1 bath apartment in Decatur. About 630 sq ft, built in 1989. Has central air, laundry, pets allowed. Message the seller to book a viewing.",
+    "price": 159900,
+    "type": "apartment",
+    "beds": 1,
+    "baths": 1,
+    "sqft": 630,
+    "yearBuilt": 1989,
+    "lotSize": null,
+    "address": "4962 Maple Ln",
+    "city": "Decatur",
+    "zip": "30033",
+    "location": {
+      "lat": 33.775492,
+      "lng": -84.292256
+    },
+    "amenities": [
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-008",
+    "sellerId": "seed-seller-4",
+    "status": "draft",
+    "title": "Modern 2 bed condo in Marietta",
+    "description": "Modern 2 bedroom, 1.5 bath condo in Marietta. About 1,160 sq ft, built in 2014. Has fireplace, central air, laundry. Message the seller to book a viewing.",
+    "price": 259900,
+    "type": "condo",
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 1160,
+    "yearBuilt": 2014,
+    "lotSize": null,
+    "address": "937 Ponce de Leon Ave",
+    "city": "Marietta",
+    "zip": "30062",
+    "location": {
+      "lat": 33.940788,
+      "lng": -84.54096
+    },
+    "amenities": [
+      "Fireplace",
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-009",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Bright 3 bed house with garage",
+    "description": "Bright 3 bedroom, 3 bath house in Smyrna. About 1,640 sq ft, built in 2020. Has garage, fireplace, pets allowed. Message the seller to book a viewing.",
+    "price": 479900,
+    "type": "house",
+    "beds": 3,
+    "baths": 3,
+    "sqft": 1640,
+    "yearBuilt": 2020,
+    "lotSize": 0.73,
+    "address": "3815 Magnolia Ave",
+    "city": "Smyrna",
+    "zip": "30082",
+    "location": {
+      "lat": 33.907578,
+      "lng": -84.531942
+    },
+    "amenities": [
+      "Garage",
+      "Fireplace",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-010",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Classic 3 bed house with big yard",
+    "description": "Classic 3 bedroom, 2 bath house in Alpharetta. About 1,640 sq ft, built in 1973. Has garage, yard, fireplace. Message the seller to book a viewing.",
+    "price": 424900,
+    "type": "house",
+    "beds": 3,
+    "baths": 2,
+    "sqft": null,
+    "yearBuilt": 1973,
+    "lotSize": 0.16,
+    "address": "2030 Dogwood Way",
+    "city": "Alpharetta",
+    "zip": "30009",
+    "location": {
+      "lat": 34.057161,
+      "lng": -84.281742
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Fireplace",
+      "Central air",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-011",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Modern 2 bed condo in Atlanta",
+    "description": "Modern 2 bedroom, 2 bath condo in Atlanta. About 1,270 sq ft, built in 2014. Has fireplace. Message the seller to book a viewing.",
+    "price": 445000,
+    "type": "condo",
+    "beds": 2,
+    "baths": 2,
+    "sqft": 1270,
+    "yearBuilt": 2014,
+    "lotSize": null,
+    "address": "3589 Briarcliff Rd",
+    "city": "Atlanta",
+    "zip": "30309",
+    "location": {
+      "lat": 33.770208,
+      "lng": -84.391778
+    },
+    "amenities": [
+      "Fireplace"
+    ]
+  },
+  {
+    "id": "seed-012",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Classic 2 bed condo in Decatur",
+    "description": "Classic 2 bedroom, 1.5 bath condo in Decatur. About 710 sq ft, built in 1991. Has pets allowed. Message the seller to book a viewing.",
+    "price": 220000,
+    "type": "condo",
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 710,
+    "yearBuilt": 1991,
+    "lotSize": null,
+    "address": "754 Maple Ln",
+    "city": "Decatur",
+    "zip": "30033",
+    "location": {
+      "lat": 33.783324,
+      "lng": -84.300132
+    },
+    "amenities": [
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-013",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Move-in ready 4 bed house with big yard",
+    "description": "Move-in ready 4 bedroom, 4 bath house in Marietta. About 1,800 sq ft, built in 2007. Has garage, yard, pets allowed. Message the seller to book a viewing.",
+    "price": 414900,
+    "type": "house",
+    "beds": 4,
+    "baths": 4,
+    "sqft": 1800,
+    "yearBuilt": 2007,
+    "lotSize": 0.3,
+    "address": "4683 Cedar Bluff Ln",
+    "city": "Marietta",
+    "zip": "30064",
+    "location": {
+      "lat": 33.952858,
+      "lng": -84.531721
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-014",
+    "sellerId": "seed-seller-2",
+    "status": "sold",
+    "title": "Classic 1 bed condo with garage",
+    "description": "Classic 1 bedroom, 1 bath condo in Smyrna. About 730 sq ft, built in 1993. Has garage, fireplace, pets allowed. Message the seller to book a viewing.",
+    "price": 169900,
+    "type": "condo",
+    "beds": 1,
+    "baths": 1,
+    "sqft": 730,
+    "yearBuilt": 1993,
+    "lotSize": null,
+    "address": "861 Roswell Rd",
+    "city": "Smyrna",
+    "zip": "30080",
+    "location": {
+      "lat": 33.884033,
+      "lng": -84.495053
+    },
+    "amenities": [
+      "Garage",
+      "Fireplace",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-015",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Bright 4 bed house with big yard",
+    "description": "Bright 4 bedroom, 3 bath house in Alpharetta. About 2,290 sq ft, built in 1978. Has garage, yard, basement. Message the seller to book a viewing.",
+    "price": 604900,
+    "type": "house",
+    "beds": 4,
+    "baths": 3,
+    "sqft": 2290,
+    "yearBuilt": 1978,
+    "lotSize": 0.4,
+    "address": "324 Lakeview Dr",
+    "city": "Alpharetta",
+    "zip": "30009",
+    "location": {
+      "lat": 34.082934,
+      "lng": -84.309782
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Basement",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-016",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Spacious 5 bed house with big yard",
+    "description": "Spacious 5 bedroom, 4.5 bath house in Atlanta. About 3,370 sq ft, built in 1956. Has garage, yard, basement. Message the seller to book a viewing.",
+    "price": 1145000,
+    "type": "house",
+    "beds": 5,
+    "baths": 4.5,
+    "sqft": 3370,
+    "yearBuilt": 1956,
+    "lotSize": 0.67,
+    "address": "2564 Dogwood Way",
+    "city": "Atlanta",
+    "zip": "30309",
+    "location": {
+      "lat": 33.753309,
+      "lng": -84.36687
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Basement",
+      "Fireplace",
+      "Central air",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-017",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Charming 4 bed house with garage",
+    "description": "Charming 4 bedroom, 3 bath house in Decatur. About 2,340 sq ft, built in 1990. Has garage, fireplace, pets allowed. Message the seller to book a viewing.",
+    "price": 764900,
+    "type": "house",
+    "beds": 4,
+    "baths": 3,
+    "sqft": 2340,
+    "yearBuilt": 1990,
+    "lotSize": 0.42,
+    "address": "2178 Pine Hollow Ct",
+    "city": "Decatur",
+    "zip": "30030",
+    "location": {
+      "lat": 33.787566,
+      "lng": -84.284963
+    },
+    "amenities": [
+      "Garage",
+      "Fireplace",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-018",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Spacious 1 bed apartment in Marietta",
+    "description": "Spacious 1 bedroom, 1 bath apartment in Marietta. About 750 sq ft, built in 1990. Has laundry, pets allowed. Message the seller to book a viewing.",
+    "price": 144900,
+    "type": "apartment",
+    "beds": 1,
+    "baths": 1,
+    "sqft": 750,
+    "yearBuilt": 1990,
+    "lotSize": null,
+    "address": null,
+    "city": "Marietta",
+    "zip": "30062",
+    "location": null,
+    "amenities": [
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-019",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Bright 4 bed house with big yard",
+    "description": "Bright 4 bedroom, 3.5 bath house in Smyrna. About 3,280 sq ft, built in 1953. Has garage, yard, central air. Message the seller to book a viewing.",
+    "price": 674900,
+    "type": "house",
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 3280,
+    "yearBuilt": 1953,
+    "lotSize": 0.2,
+    "address": "3742 Oak Ridge Dr",
+    "city": "Smyrna",
+    "zip": "30082",
+    "location": {
+      "lat": 33.908848,
+      "lng": -84.524856
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Central air",
+      "Laundry",
+      "Pets allowed",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-020",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Bright 5 bed house with big yard",
+    "description": "Bright 5 bedroom, 4.5 bath house in Alpharetta. About 3,060 sq ft, built in 1984. Has garage, yard, fireplace. Message the seller to book a viewing.",
+    "price": 850000,
+    "type": "house",
+    "beds": 5,
+    "baths": 4.5,
+    "sqft": 3060,
+    "yearBuilt": null,
+    "lotSize": 0.7,
+    "address": "468 Juniper St",
+    "city": "Alpharetta",
+    "zip": "30004",
+    "location": {
+      "lat": 34.069425,
+      "lng": -84.312576
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Fireplace",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-021",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Charming 3 bed house with big yard",
+    "description": "Charming 3 bedroom, 2 bath house in Atlanta. About 1,420 sq ft, built in 2016. Has garage, yard, central air. Message the seller to book a viewing.",
+    "price": 595000,
+    "type": "house",
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1420,
+    "yearBuilt": 2016,
+    "lotSize": 0.69,
+    "address": "1600 Cedar Bluff Ln",
+    "city": "Atlanta",
+    "zip": "30309",
+    "location": {
+      "lat": 33.798235,
+      "lng": -84.395795
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Central air"
+    ]
+  },
+  {
+    "id": "seed-022",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Updated 5 bed house with big yard",
+    "description": "Updated 5 bedroom, 4 bath house in Decatur. About 3,460 sq ft, built in 1970. Has garage, yard, basement. Message the seller to book a viewing.",
+    "price": 1014900,
+    "type": "house",
+    "beds": 5,
+    "baths": 4,
+    "sqft": 3460,
+    "yearBuilt": 1970,
+    "lotSize": 0.27,
+    "address": "3001 Cedar Bluff Ln",
+    "city": "Decatur",
+    "zip": "30033",
+    "location": {
+      "lat": 33.794341,
+      "lng": -84.294736
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Basement",
+      "Laundry",
+      "Pets allowed",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-023",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Cozy 2 bed townhome with pool",
+    "description": "Cozy 2 bedroom, 2 bath townhome in Marietta. About 1,460 sq ft, built in 1954. Has garage, pool, laundry. Message the seller to book a viewing.",
+    "price": 250000,
+    "type": "townhouse",
+    "beds": 2,
+    "baths": 2,
+    "sqft": 1460,
+    "yearBuilt": 1954,
+    "lotSize": 0.05,
+    "address": "3781 Mill Creek Rd",
+    "city": "Marietta",
+    "zip": "30062",
+    "location": {
+      "lat": 33.949484,
+      "lng": -84.543564
+    },
+    "amenities": [
+      "Garage",
+      "Pool",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-024",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Charming 3 bed townhome in Smyrna",
+    "description": "Charming 3 bedroom, 2.5 bath townhome in Smyrna. About 1,740 sq ft, built in 2005. Has central air, pets allowed. Message the seller to book a viewing.",
+    "price": 429900,
+    "type": "townhouse",
+    "beds": 3,
+    "baths": 2.5,
+    "sqft": 1740,
+    "yearBuilt": 2005,
+    "lotSize": 0.08,
+    "address": "1953 Pine Hollow Ct",
+    "city": "Smyrna",
+    "zip": "30082",
+    "location": {
+      "lat": 33.862241,
+      "lng": -84.519179
+    },
+    "amenities": [
+      "Central air",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-025",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Updated 4 bed house with big yard",
+    "description": "Updated 4 bedroom, 3.5 bath house in Alpharetta. About 2,010 sq ft, built in 2001. Has garage, yard, central air. Message the seller to book a viewing.",
+    "price": 605000,
+    "type": "house",
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 2010,
+    "yearBuilt": 2001,
+    "lotSize": 0.42,
+    "address": "4183 Cedar Bluff Ln",
+    "city": "Alpharetta",
+    "zip": "30009",
+    "location": {
+      "lat": 34.098058,
+      "lng": -84.282985
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-026",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Modern 2 bed condo in Atlanta",
+    "description": "Modern 2 bedroom, 1 bath condo in Atlanta. About 1,110 sq ft, built in 1997. Has central air, laundry, pets allowed. Message the seller to book a viewing.",
+    "price": 380000,
+    "type": "condo",
+    "beds": 2,
+    "baths": 1,
+    "sqft": 1110,
+    "yearBuilt": 1997,
+    "lotSize": null,
+    "address": "4974 Briarcliff Rd",
+    "city": "Atlanta",
+    "zip": "30308",
+    "location": {
+      "lat": 33.757487,
+      "lng": -84.362726
+    },
+    "amenities": [
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-027",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Move-in ready 4 bed house with big yard",
+    "description": "Move-in ready 4 bedroom, 4 bath house in Decatur. About 1,740 sq ft, built in 1966. Has garage, yard, basement. Message the seller to book a viewing.",
+    "price": 489900,
+    "type": "house",
+    "beds": 4,
+    "baths": 4,
+    "sqft": 1740,
+    "yearBuilt": 1966,
+    "lotSize": 0.18,
+    "address": "3891 Briarcliff Rd",
+    "city": "Decatur",
+    "zip": "30033",
+    "location": {
+      "lat": 33.759729,
+      "lng": -84.309937
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Basement",
+      "Central air"
+    ]
+  },
+  {
+    "id": "seed-028",
+    "sellerId": "seed-seller-4",
+    "status": "draft",
+    "title": "Move-in ready 2 bed townhome with garage",
+    "description": "Move-in ready 2 bedroom, 1.5 bath townhome in Marietta. About 1,420 sq ft, built in 1968. Has garage, fireplace, pets allowed. Message the seller to book a viewing.",
+    "price": 274900,
+    "type": "townhouse",
+    "beds": 2,
+    "baths": 1.5,
+    "sqft": 1420,
+    "yearBuilt": 1968,
+    "lotSize": 0.06,
+    "address": "3363 Magnolia Ave",
+    "city": "Marietta",
+    "zip": "30062",
+    "location": {
+      "lat": 33.931461,
+      "lng": -84.56838
+    },
+    "amenities": [
+      "Garage",
+      "Fireplace",
+      "Pets allowed",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-029",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Cozy 3 bed house with big yard",
+    "description": "Cozy 3 bedroom, 2 bath house in Smyrna. About 1,560 sq ft, built in 2024. Has yard, central air, laundry. Message the seller to book a viewing.",
+    "price": 449900,
+    "type": "house",
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1560,
+    "yearBuilt": 2024,
+    "lotSize": 0.46,
+    "address": "4884 Lakeview Dr",
+    "city": "Smyrna",
+    "zip": "30082",
+    "location": {
+      "lat": 33.888634,
+      "lng": -84.505194
+    },
+    "amenities": [
+      "Yard",
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-030",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Move-in ready 5 bed house with big yard",
+    "description": "Move-in ready 5 bedroom, 5 bath house in Alpharetta. About 3,230 sq ft, built in 1994. Has garage, yard, fireplace. Message the seller to book a viewing.",
+    "price": 920000,
+    "type": "house",
+    "beds": 5,
+    "baths": 5,
+    "sqft": 3230,
+    "yearBuilt": 1994,
+    "lotSize": 0.43,
+    "address": "1570 Cedar Bluff Ln",
+    "city": "Alpharetta",
+    "zip": "30004",
+    "location": {
+      "lat": 34.087351,
+      "lng": -84.304988
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Fireplace",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-031",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Bright 2 bed condo with pool",
+    "description": "Bright 2 bedroom, 1 bath condo in Atlanta. About 920 sq ft, built in 2000. Has pool, fireplace, laundry. Message the seller to book a viewing.",
+    "price": 339900,
+    "type": "condo",
+    "beds": 2,
+    "baths": 1,
+    "sqft": 920,
+    "yearBuilt": 2000,
+    "lotSize": null,
+    "address": "261 Magnolia Ave",
+    "city": "Atlanta",
+    "zip": "30308",
+    "location": {
+      "lat": 33.778108,
+      "lng": -84.385658
+    },
+    "amenities": [
+      "Pool",
+      "Fireplace",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-032",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Charming 3 bed house with big yard",
+    "description": "Charming 3 bedroom, 2 bath house in Decatur. About 2,050 sq ft, built in 1980. Has garage, yard, basement. Message the seller to book a viewing.",
+    "price": 610000,
+    "type": "house",
+    "beds": 3,
+    "baths": 2,
+    "sqft": 2050,
+    "yearBuilt": 1980,
+    "lotSize": 0.53,
+    "address": "4267 Briarcliff Rd",
+    "city": "Decatur",
+    "zip": "30033",
+    "location": {
+      "lat": 33.797374,
+      "lng": -84.309474
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Basement",
+      "Fireplace",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-033",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Updated 2 bed condo in Marietta",
+    "description": "Updated 2 bedroom, 1 bath condo in Marietta. About 1,330 sq ft, built in 2008. Has fireplace. Message the seller to book a viewing.",
+    "price": 294900,
+    "type": "condo",
+    "beds": 2,
+    "baths": 1,
+    "sqft": null,
+    "yearBuilt": 2008,
+    "lotSize": null,
+    "address": "244 Ponce de Leon Ave",
+    "city": "Marietta",
+    "zip": "30064",
+    "location": {
+      "lat": 33.973392,
+      "lng": -84.553232
+    },
+    "amenities": [
+      "Fireplace"
+    ]
+  },
+  {
+    "id": "seed-034",
+    "sellerId": "seed-seller-2",
+    "status": "sold",
+    "title": "Modern 1 bed condo in Smyrna",
+    "description": "Modern 1 bedroom, 1 bath condo in Smyrna. About 720 sq ft, built in 2013. Has laundry. Message the seller to book a viewing.",
+    "price": 185000,
+    "type": "condo",
+    "beds": 1,
+    "baths": 1,
+    "sqft": 720,
+    "yearBuilt": 2013,
+    "lotSize": null,
+    "address": "766 Magnolia Ave",
+    "city": "Smyrna",
+    "zip": "30080",
+    "location": {
+      "lat": 33.868912,
+      "lng": -84.520759
+    },
+    "amenities": [
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-035",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Modern 1 bed apartment in Alpharetta",
+    "description": "Modern 1 bedroom, 1 bath apartment in Alpharetta. About 780 sq ft, built in 2006. Has central air, laundry. Message the seller to book a viewing.",
+    "price": 194900,
+    "type": "apartment",
+    "beds": 1,
+    "baths": 1,
+    "sqft": 780,
+    "yearBuilt": null,
+    "lotSize": null,
+    "address": "3631 Pine Hollow Ct",
+    "city": "Alpharetta",
+    "zip": "30009",
+    "location": {
+      "lat": 34.075804,
+      "lng": -84.277248
+    },
+    "amenities": [
+      "Central air",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-036",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Move-in ready 3 bed townhome in Atlanta",
+    "description": "Move-in ready 3 bedroom, 2 bath townhome in Atlanta. About 2,100 sq ft, built in 2004. Has fireplace, central air, laundry. Message the seller to book a viewing.",
+    "price": 699900,
+    "type": "townhouse",
+    "beds": 3,
+    "baths": 2,
+    "sqft": 2100,
+    "yearBuilt": 2004,
+    "lotSize": 0.08,
+    "address": "2505 Church St",
+    "city": "Atlanta",
+    "zip": "30312",
+    "location": {
+      "lat": 33.770872,
+      "lng": -84.400398
+    },
+    "amenities": [
+      "Fireplace",
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-037",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Cozy 4 bed house with big yard",
+    "description": "Cozy 4 bedroom, 3.5 bath house in Decatur. About 2,770 sq ft, built in 1951. Has garage, yard, laundry. Message the seller to book a viewing.",
+    "price": 725000,
+    "type": "house",
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 2770,
+    "yearBuilt": 1951,
+    "lotSize": 0.4,
+    "address": "1167 Juniper St",
+    "city": "Decatur",
+    "zip": "30030",
+    "location": {
+      "lat": 33.769933,
+      "lng": -84.319884
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-038",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Modern 4 bed house with big yard",
+    "description": "Modern 4 bedroom, 3.5 bath house in Marietta. About 2,670 sq ft, built in 1964. Has garage, yard, fireplace. Message the seller to book a viewing.",
+    "price": 509900,
+    "type": "house",
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 2670,
+    "yearBuilt": 1964,
+    "lotSize": 0.48,
+    "address": "1280 Peachtree St",
+    "city": "Marietta",
+    "zip": "30064",
+    "location": {
+      "lat": 33.969033,
+      "lng": -84.526205
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Fireplace",
+      "Central air"
+    ]
+  },
+  {
+    "id": "seed-039",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Classic 3 bed house in Smyrna",
+    "description": "Classic 3 bedroom, 3 bath house in Smyrna. About 1,930 sq ft, built in 1998. Has laundry, new roof. Message the seller to book a viewing.",
+    "price": 500000,
+    "type": "house",
+    "beds": 3,
+    "baths": 3,
+    "sqft": 1930,
+    "yearBuilt": 1998,
+    "lotSize": 0.64,
+    "address": "256 Lakeview Dr",
+    "city": "Smyrna",
+    "zip": "30080",
+    "location": {
+      "lat": 33.890585,
+      "lng": -84.510685
+    },
+    "amenities": [
+      "Laundry",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-040",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Classic 4 bed house with big yard",
+    "description": "Classic 4 bedroom, 4 bath house in Alpharetta. About 2,760 sq ft, built in 1964. Has garage, yard, central air. Message the seller to book a viewing.",
+    "price": 710000,
+    "type": "house",
+    "beds": 4,
+    "baths": 4,
+    "sqft": 2760,
+    "yearBuilt": 1964,
+    "lotSize": 0.28,
+    "address": "2776 Church St",
+    "city": "Alpharetta",
+    "zip": "30009",
+    "location": {
+      "lat": 34.068474,
+      "lng": -84.280584
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Central air",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-041",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Modern 5 bed house with big yard",
+    "description": "Modern 5 bedroom, 5 bath house in Atlanta. About 3,360 sq ft, built in 2023. Has garage, yard, basement. Message the seller to book a viewing.",
+    "price": 1365000,
+    "type": "house",
+    "beds": 5,
+    "baths": 5,
+    "sqft": 3360,
+    "yearBuilt": 2023,
+    "lotSize": 0.78,
+    "address": "3476 Ponce de Leon Ave",
+    "city": "Atlanta",
+    "zip": "30312",
+    "location": {
+      "lat": 33.757074,
+      "lng": -84.390232
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Basement",
+      "Fireplace",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-042",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Modern 5 bed house with pool",
+    "description": "Modern 5 bedroom, 5 bath house in Decatur. About 3,450 sq ft, built in 2019. Has garage, pool, yard. Message the seller to book a viewing.",
+    "price": 1224900,
+    "type": "house",
+    "beds": 5,
+    "baths": 5,
+    "sqft": 3450,
+    "yearBuilt": 2019,
+    "lotSize": 0.72,
+    "address": "3689 Pine Hollow Ct",
+    "city": "Decatur",
+    "zip": "30030",
+    "location": {
+      "lat": 33.784597,
+      "lng": -84.278673
+    },
+    "amenities": [
+      "Garage",
+      "Pool",
+      "Yard",
+      "Fireplace",
+      "Central air",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-043",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Spacious 4 bed house with big yard",
+    "description": "Spacious 4 bedroom, 4 bath house in Marietta. About 2,700 sq ft, built in 1990. Has garage, yard, basement. Message the seller to book a viewing.",
+    "price": 604900,
+    "type": "house",
+    "beds": 4,
+    "baths": 4,
+    "sqft": 2700,
+    "yearBuilt": 1990,
+    "lotSize": 0.74,
+    "address": "1459 Cedar Bluff Ln",
+    "city": "Marietta",
+    "zip": "30064",
+    "location": {
+      "lat": 33.959915,
+      "lng": -84.562874
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Basement",
+      "Fireplace",
+      "Central air",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-044",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Bright 4 bed house with big yard",
+    "description": "Bright 4 bedroom, 4 bath house in Smyrna. About 2,090 sq ft, built in 1974. Has garage, yard, fireplace. Message the seller to book a viewing.",
+    "price": 559900,
+    "type": "house",
+    "beds": 4,
+    "baths": 4,
+    "sqft": 2090,
+    "yearBuilt": 1974,
+    "lotSize": 0.74,
+    "address": "4101 Cedar Bluff Ln",
+    "city": "Smyrna",
+    "zip": "30082",
+    "location": {
+      "lat": 33.868171,
+      "lng": -84.536148
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Fireplace",
+      "Pets allowed",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-045",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Updated 5 bed house with big yard",
+    "description": "Updated 5 bedroom, 5 bath house in Alpharetta. About 3,500 sq ft, built in 1986. Has garage, yard, central air. Message the seller to book a viewing.",
+    "price": 970000,
+    "type": "house",
+    "beds": 5,
+    "baths": 5,
+    "sqft": 3500,
+    "yearBuilt": 1986,
+    "lotSize": 0.38,
+    "address": "1064 Cedar Bluff Ln",
+    "city": "Alpharetta",
+    "zip": "30009",
+    "location": {
+      "lat": 34.094949,
+      "lng": -84.310208
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Central air",
+      "Laundry",
+      "Pets allowed",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-046",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Updated 4 bed house with big yard",
+    "description": "Updated 4 bedroom, 4 bath house in Atlanta. About 2,280 sq ft, built in 1954. Has garage, yard, fireplace. Message the seller to book a viewing.",
+    "price": 779900,
+    "type": "house",
+    "beds": 4,
+    "baths": 4,
+    "sqft": 2280,
+    "yearBuilt": 1954,
+    "lotSize": 0.59,
+    "address": "2726 Cedar Bluff Ln",
+    "city": "Atlanta",
+    "zip": "30308",
+    "location": {
+      "lat": 33.790603,
+      "lng": -84.37992
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Fireplace",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-047",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Spacious 3 bed house with pool",
+    "description": "Spacious 3 bedroom, 2 bath house in Decatur. About 1,860 sq ft, built in 2000. Has pool, yard, basement. Message the seller to book a viewing.",
+    "price": 615000,
+    "type": "house",
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1860,
+    "yearBuilt": 2000,
+    "lotSize": 0.68,
+    "address": null,
+    "city": "Decatur",
+    "zip": "30030",
+    "location": null,
+    "amenities": [
+      "Pool",
+      "Yard",
+      "Basement",
+      "Central air"
+    ]
+  },
+  {
+    "id": "seed-048",
+    "sellerId": "seed-seller-4",
+    "status": "draft",
+    "title": "Charming 3 bed house with big yard",
+    "description": "Charming 3 bedroom, 2 bath house in Marietta. About 2,400 sq ft, built in 1994. Has yard, fireplace, laundry. Message the seller to book a viewing.",
+    "price": 559900,
+    "type": "house",
+    "beds": 3,
+    "baths": 2,
+    "sqft": 2400,
+    "yearBuilt": 1994,
+    "lotSize": 0.69,
+    "address": "392 Lakeview Dr",
+    "city": "Marietta",
+    "zip": "30062",
+    "location": {
+      "lat": 33.937895,
+      "lng": -84.546768
+    },
+    "amenities": [
+      "Yard",
+      "Fireplace",
+      "Laundry",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-049",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Bright 4 bed house with big yard",
+    "description": "Bright 4 bedroom, 4 bath house in Smyrna. About 1,760 sq ft, built in 2015. Has garage, yard, basement. Message the seller to book a viewing.",
+    "price": 499900,
+    "type": "house",
+    "beds": 4,
+    "baths": 4,
+    "sqft": 1760,
+    "yearBuilt": 2015,
+    "lotSize": 0.44,
+    "address": "1527 Mill Creek Rd",
+    "city": "Smyrna",
+    "zip": "30082",
+    "location": {
+      "lat": 33.892917,
+      "lng": -84.51005
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Basement",
+      "Central air",
+      "Laundry",
+      "Solar"
+    ]
+  },
+  {
+    "id": "seed-050",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Bright 3 bed townhome in Alpharetta",
+    "description": "Bright 3 bedroom, 2 bath townhome in Alpharetta. About 1,790 sq ft, built in 1953. Has fireplace, laundry, pets allowed. Message the seller to book a viewing.",
+    "price": 374900,
+    "type": "townhouse",
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1790,
+    "yearBuilt": null,
+    "lotSize": 0.08,
+    "address": "2390 Briarcliff Rd",
+    "city": "Alpharetta",
+    "zip": "30009",
+    "location": {
+      "lat": 34.096743,
+      "lng": -84.270502
+    },
+    "amenities": [
+      "Fireplace",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-051",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Move-in ready 5 bed house in Atlanta",
+    "description": "Move-in ready 5 bedroom, 4.5 bath house in Atlanta. About 3,460 sq ft, built in 2015. Has basement, fireplace, central air. Message the seller to book a viewing.",
+    "price": 1299900,
+    "type": "house",
+    "beds": 5,
+    "baths": 4.5,
+    "sqft": 3460,
+    "yearBuilt": 2015,
+    "lotSize": 0.72,
+    "address": "104 Mill Creek Rd",
+    "city": "Atlanta",
+    "zip": "30309",
+    "location": {
+      "lat": 33.762389,
+      "lng": -84.403027
+    },
+    "amenities": [
+      "Basement",
+      "Fireplace",
+      "Central air",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-052",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Modern 4 bed house with big yard",
+    "description": "Modern 4 bedroom, 3.5 bath house in Decatur. About 1,910 sq ft, built in 1999. Has garage, yard, central air. Message the seller to book a viewing.",
+    "price": 580000,
+    "type": "house",
+    "beds": 4,
+    "baths": 3.5,
+    "sqft": 1910,
+    "yearBuilt": 1999,
+    "lotSize": 0.17,
+    "address": "3739 Lakeview Dr",
+    "city": "Decatur",
+    "zip": "30030",
+    "location": {
+      "lat": 33.786151,
+      "lng": -84.31547
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Central air",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-053",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Updated 3 bed house with big yard",
+    "description": "Updated 3 bedroom, 2 bath house in Marietta. About 1,630 sq ft, built in 2022. Has yard, central air, laundry. Message the seller to book a viewing.",
+    "price": 395000,
+    "type": "house",
+    "beds": 3,
+    "baths": 2,
+    "sqft": 1630,
+    "yearBuilt": 2022,
+    "lotSize": 0.59,
+    "address": "2062 Juniper St",
+    "city": "Marietta",
+    "zip": "30064",
+    "location": {
+      "lat": 33.95567,
+      "lng": -84.570019
+    },
+    "amenities": [
+      "Yard",
+      "Central air",
+      "Laundry"
+    ]
+  },
+  {
+    "id": "seed-054",
+    "sellerId": "seed-seller-2",
+    "status": "sold",
+    "title": "Charming 4 bed house with big yard",
+    "description": "Charming 4 bedroom, 3 bath house in Smyrna. About 2,350 sq ft, built in 2023. Has garage, yard, central air. Message the seller to book a viewing.",
+    "price": 680000,
+    "type": "house",
+    "beds": 4,
+    "baths": 3,
+    "sqft": 2350,
+    "yearBuilt": 2023,
+    "lotSize": 0.36,
+    "address": "2835 Cedar Bluff Ln",
+    "city": "Smyrna",
+    "zip": "30082",
+    "location": {
+      "lat": 33.863299,
+      "lng": -84.500937
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-055",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Updated 4 bed townhome in Alpharetta",
+    "description": "Updated 4 bedroom, 4 bath townhome in Alpharetta. About 2,210 sq ft, built in 2018. Has fireplace, central air, pets allowed. Message the seller to book a viewing.",
+    "price": 609900,
+    "type": "townhouse",
+    "beds": 4,
+    "baths": 4,
+    "sqft": 2210,
+    "yearBuilt": 2018,
+    "lotSize": 0.05,
+    "address": "2950 Oak Ridge Dr",
+    "city": "Alpharetta",
+    "zip": "30009",
+    "location": {
+      "lat": 34.067886,
+      "lng": -84.275283
+    },
+    "amenities": [
+      "Fireplace",
+      "Central air",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-056",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Modern 3 bed townhome in Atlanta",
+    "description": "Modern 3 bedroom, 3 bath townhome in Atlanta. About 1,750 sq ft, built in 2019. Message the seller to book a viewing.",
+    "price": 580000,
+    "type": "townhouse",
+    "beds": 3,
+    "baths": 3,
+    "sqft": null,
+    "yearBuilt": 2019,
+    "lotSize": 0.06,
+    "address": "2667 Cedar Bluff Ln",
+    "city": "Atlanta",
+    "zip": "30308",
+    "location": {
+      "lat": 33.792039,
+      "lng": -84.394907
+    },
+    "amenities": []
+  },
+  {
+    "id": "seed-057",
+    "sellerId": "seed-seller-1",
+    "status": "published",
+    "title": "Bright 4 bed house with garage",
+    "description": "Bright 4 bedroom, 3 bath house in Decatur. About 2,600 sq ft, built in 1995. Has garage, central air, laundry. Message the seller to book a viewing.",
+    "price": 889900,
+    "type": "house",
+    "beds": 4,
+    "baths": 3,
+    "sqft": 2600,
+    "yearBuilt": 1995,
+    "lotSize": 0.59,
+    "address": "1605 Juniper St",
+    "city": "Decatur",
+    "zip": "30030",
+    "location": {
+      "lat": 33.783386,
+      "lng": -84.3007
+    },
+    "amenities": [
+      "Garage",
+      "Central air",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-058",
+    "sellerId": "seed-seller-2",
+    "status": "published",
+    "title": "Charming 5 bed house with big yard",
+    "description": "Charming 5 bedroom, 5 bath house in Marietta. About 3,450 sq ft, built in 1974. Has garage, yard, pets allowed. Message the seller to book a viewing.",
+    "price": 710000,
+    "type": "house",
+    "beds": 5,
+    "baths": 5,
+    "sqft": 3450,
+    "yearBuilt": 1974,
+    "lotSize": 0.28,
+    "address": "1132 Church St",
+    "city": "Marietta",
+    "zip": "30060",
+    "location": {
+      "lat": 33.951167,
+      "lng": -84.552706
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Pets allowed",
+      "New roof"
+    ]
+  },
+  {
+    "id": "seed-059",
+    "sellerId": "seed-seller-3",
+    "status": "published",
+    "title": "Cozy 5 bed house with big yard",
+    "description": "Cozy 5 bedroom, 4 bath house in Smyrna. About 3,210 sq ft, built in 1951. Has garage, yard, laundry. Message the seller to book a viewing.",
+    "price": 660000,
+    "type": "house",
+    "beds": 5,
+    "baths": 4,
+    "sqft": 3210,
+    "yearBuilt": 1951,
+    "lotSize": 0.28,
+    "address": "2114 Maple Ln",
+    "city": "Smyrna",
+    "zip": "30082",
+    "location": {
+      "lat": 33.906513,
+      "lng": -84.536769
+    },
+    "amenities": [
+      "Garage",
+      "Yard",
+      "Laundry",
+      "Pets allowed"
+    ]
+  },
+  {
+    "id": "seed-060",
+    "sellerId": "seed-seller-4",
+    "status": "published",
+    "title": "Spacious 4 bed house with big yard",
+    "description": "Spacious 4 bedroom, 4 bath house in Alpharetta. About 2,520 sq ft, built in 1993. Has yard, basement, fireplace. Message the seller to book a viewing.",
+    "price": 664900,
+    "type": "house",
+    "beds": 4,
+    "baths": 4,
+    "sqft": 2520,
+    "yearBuilt": 1993,
+    "lotSize": 0.54,
+    "address": "412 Dogwood Way",
+    "city": "Alpharetta",
+    "zip": "30009",
+    "location": {
+      "lat": 34.094789,
+      "lng": -84.306017
+    },
+    "amenities": [
+      "Yard",
+      "Basement",
+      "Fireplace",
+      "Central air",
+      "Pets allowed"
+    ]
+  }
+]
