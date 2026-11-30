@@ -25,6 +25,12 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * Photos are made smaller on the phone before uploading. Any photo over 5 MB is skipped with a message
 * Photos upload when you save, and the screen shows "Uploading photo 2 of 5". If one fails, trying again only uploads the ones that are left
 * Removed photos are deleted from Storage only after the listing saves
+* My listings has tabs for Published, Drafts, Sold, and Archived, with a count on each
+* From the menu on each listing a seller can edit, publish, move to drafts, mark as sold, relist, archive, or restore. Mark as sold and archive ask first
+* A draft with no photos opens the form instead of publishing
+* Sellers add viewing times by picking a day, a start time, and 30 min, 45 min, or 1 hour
+* A new time must be at least 30 minutes away, within 90 days, and can't overlap another time
+* Open times can be removed. Booked times can't, so a buyer's viewing doesn't disappear
 * More features coming as I build them
 
 ## How to run

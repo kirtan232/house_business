@@ -22,6 +22,7 @@ import '../features/saved/compare_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/seller/listing_form_screen.dart';
 import '../features/seller/my_listings_screen.dart';
+import '../features/seller/viewing_times_screen.dart';
 import '../features/viewings/viewings_screen.dart';
 import 'home_shell.dart';
 
@@ -131,6 +132,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/listing-form/:id',
         builder: (_, state) => ListingFormScreen(listingId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/viewing-times/:listingId',
+        builder: (_, state) => ViewingTimesScreen(listingId: state.pathParameters['listingId']!),
       ),
 
       // The 5 bottom tabs.

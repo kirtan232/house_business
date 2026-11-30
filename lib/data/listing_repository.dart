@@ -20,6 +20,9 @@ abstract class ListingRepository {
 
   Future<Listing?> getListing(String id);
 
+  // Every listing this seller made, newest change first.
+  Stream<List<Listing>> watchMyListings(String sellerId);
+
   // Both return true when the server saved it, false when there is no internet and
   // Firestore kept it on the phone to send later.
   Future<bool> createListing(Listing listing);
@@ -53,6 +56,16 @@ class FirebaseListingRepository implements ListingRepository {
       if (e.code == 'permission-denied') return null;
       throw ListingFailure(_friendly(e));
     }
+  }
+
+  @override
+  Stream<List<Listing>> watchMyListings(String sellerId) {
+    // Uses the (sellerId, updatedAt desc) index.
+    return _listings
+        .where('sellerId', isEqualTo: sellerId)
+        .orderBy('updatedAt', descending: true)
+        .snapshots()
+        .map((snap) => snap.docs.map((d) => Listing.fromMap(d.id, d.data())).nonNulls.toList());
   }
 
   @override

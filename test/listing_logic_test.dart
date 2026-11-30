@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:house_business/core/format.dart';
 import 'package:house_business/core/geohash.dart';
 import 'package:house_business/core/validators.dart';
 import 'package:house_business/models/listing.dart';
+import 'package:house_business/models/viewing_slot.dart';
 
 const sample = Listing(
   id: 'l1',
@@ -106,6 +108,56 @@ void main() {
 
     test('full address skips a missing street', () {
       expect(sample.fullAddress, 'Atlanta, 30303');
+    });
+  });
+
+  group('slotProblem', () {
+    final now = DateTime(2026, 12, 1, 9);
+    DateTime at(int hour, [int minute = 0]) => DateTime(2026, 12, 2, hour, minute);
+    final booked = [ViewingSlot(id: 'a', start: at(10), end: at(10, 30))];
+
+    test('too soon is rejected', () {
+      expect(slotProblem(now.add(const Duration(minutes: 20)), now.add(const Duration(minutes: 50)), [], now: now),
+          isNotNull);
+    });
+    test('more than 90 days out is rejected', () {
+      final far = now.add(const Duration(days: 91));
+      expect(slotProblem(far, far.add(const Duration(minutes: 30)), [], now: now), isNotNull);
+    });
+    test('overlapping another time is rejected', () {
+      expect(slotProblem(at(10, 15), at(10, 45), booked, now: now), 'That overlaps another viewing time.');
+      expect(slotProblem(at(9, 45), at(10, 15), booked, now: now), isNotNull);
+    });
+    test('back to back times are fine (boundary)', () {
+      expect(slotProblem(at(10, 30), at(11), booked, now: now), isNull);
+      expect(slotProblem(at(9, 30), at(10), booked, now: now), isNull);
+    });
+  });
+
+  group('ViewingSlot.fromMap', () {
+    test('reads start, end, and booked', () {
+      final s = ViewingSlot.fromMap('x', {
+        'start': Timestamp.fromDate(DateTime(2026, 12, 2, 10)),
+        'end': Timestamp.fromDate(DateTime(2026, 12, 2, 10, 30)),
+        'status': 'booked',
+      })!;
+      expect(s.booked, isTrue);
+      expect(s.end.minute, 30);
+    });
+    test('missing times give null', () => expect(ViewingSlot.fromMap('x', {'status': 'open'}), isNull));
+  });
+
+  group('format', () {
+    test('price', () => expect(formatPrice(350000), '\$350,000'));
+    test('home facts skip missing sq ft', () {
+      expect(formatHomeFacts(sample), '3 bd · 2.5 ba');
+      const big = Listing(sellerId: 's', status: ListingStatus.draft, title: 'Big', price: 1,
+          type: HomeType.house, beds: 4, baths: 2, sqft: 1600, city: 'A', zip: '30303');
+      expect(formatHomeFacts(big), '4 bd · 2 ba · 1,600 sq ft');
+    });
+    test('slot time', () {
+      expect(formatSlot(DateTime(2026, 12, 5, 10), DateTime(2026, 12, 5, 10, 30)),
+          'Sat, Dec 5 · 10:00 AM - 10:30 AM');
     });
   });
 }

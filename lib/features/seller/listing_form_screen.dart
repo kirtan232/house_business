@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/format.dart';
 import '../../core/validators.dart';
+import '../../core/widgets/centered_message.dart';
 import '../../data/auth_repository.dart';
 import '../../data/geocoder.dart';
 import '../../data/listing_repository.dart';
@@ -21,7 +23,7 @@ class _FormPhoto {
 }
 
 // Screen 13. Create a new listing, or edit one when listingId is given.
-// Viewing time slots get added to this screen in the next step.
+// Viewing times are on their own screen, opened from here once the listing is saved.
 class ListingFormScreen extends ConsumerStatefulWidget {
   const ListingFormScreen({super.key, this.listingId});
 
@@ -92,10 +94,10 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     _title.text = l.title;
     _price.text = l.price.toString();
     _beds.text = l.beds.toString();
-    _baths.text = _numText(l.baths);
+    _baths.text = formatNumber(l.baths);
     _sqft.text = l.sqft?.toString() ?? '';
     _year.text = l.yearBuilt?.toString() ?? '';
-    _lot.text = l.lotSize == null ? '' : _numText(l.lotSize!);
+    _lot.text = l.lotSize == null ? '' : formatNumber(l.lotSize!);
     _address.text = l.address ?? '';
     _city.text = l.city;
     _zip.text = l.zip;
@@ -104,9 +106,6 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     _amenities.addAll(l.amenities);
     _photos.addAll(l.photos.map(_FormPhoto.saved));
   }
-
-  // 2.0 shows as "2", 2.5 stays "2.5".
-  String _numText(double n) => n == n.roundToDouble() ? n.toInt().toString() : n.toString();
 
   String? _optional(TextEditingController c) {
     final v = c.text.trim();
@@ -496,6 +495,19 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
                     alignLabelWithHint: true,
                   ),
                 ),
+                _section('Viewing times'),
+                // Slots live under the listing, so it has to be saved before times can be added.
+                if (_editing)
+                  OutlinedButton.icon(
+                    onPressed: _saving ? null : () => context.push('/viewing-times/$_listingId'),
+                    icon: const Icon(Icons.event_outlined),
+                    label: const Text('Manage viewing times'),
+                  )
+                else
+                  Text(
+                    'Save the listing first, then add times you are free to show it from My listings.',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 const SizedBox(height: 16),
                 if (_error != null) ...[
                   Text(
@@ -659,13 +671,6 @@ class _ListingFormScreenState extends ConsumerState<ListingFormScreen> {
     );
   }
 
-  Widget _message(Widget title, String text) => Scaffold(
-        appBar: AppBar(title: title),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(text, textAlign: TextAlign.center),
-          ),
-        ),
-      );
+  Widget _message(Widget title, String text) =>
+      Scaffold(appBar: AppBar(title: title), body: CenteredMessage(text));
 }

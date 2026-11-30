@@ -7,10 +7,12 @@ import 'package:house_business/data/auth_repository.dart';
 import 'package:house_business/data/geocoder.dart';
 import 'package:house_business/data/listing_repository.dart';
 import 'package:house_business/data/photo_repository.dart';
+import 'package:house_business/data/slot_repository.dart';
 import 'package:house_business/data/user_repository.dart';
 import 'package:house_business/main.dart';
 import 'package:house_business/models/app_user.dart';
 import 'package:house_business/models/listing.dart';
+import 'package:house_business/models/viewing_slot.dart';
 
 import 'fakes/fake_auth_repository.dart';
 import 'fakes/fake_listing_repository.dart';
@@ -23,6 +25,23 @@ late FakeListingRepository listings;
 late FakeGeocoder geocoder;
 late FakePhotoPicker picker;
 late FakePhotoRepository photos;
+late FakeSlotRepository slots;
+
+Listing makeListing(String id, String sellerId,
+        {ListingStatus status = ListingStatus.published, String? title, List<String> photos = const ['https://p/1.jpg']}) =>
+    Listing(
+      id: id,
+      sellerId: sellerId,
+      status: status,
+      title: title ?? 'Home $id',
+      price: 300000,
+      type: HomeType.house,
+      beds: 3,
+      baths: 2,
+      city: 'Atlanta',
+      zip: '30303',
+      photos: photos,
+    );
 
 // buyer@test.com already has a buyer profile. New accounts have none.
 Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? seed}) async {
@@ -36,6 +55,7 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
   geocoder = FakeGeocoder();
   picker = FakePhotoPicker();
   photos = FakePhotoRepository();
+  slots = FakeSlotRepository();
   seed?.call();
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -45,6 +65,7 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
       geocoderProvider.overrideWithValue(geocoder),
       photoPickerProvider.overrideWithValue(picker),
       photoRepositoryProvider.overrideWithValue(photos),
+      slotRepositoryProvider.overrideWithValue(slots),
     ],
     child: const HouseBusinessApp(),
   ));
@@ -474,6 +495,158 @@ void main() {
       await tapText(tester, 'Discard');
       expect(find.text('Price'), findsNothing);
       expect(listings.listings, isEmpty);
+    });
+  });
+
+  group('my listings', () {
+    const seller = AuthUser(uid: 's1', email: 's1@test.com');
+
+    Future<void> openMyListings(WidgetTester tester, {void Function()? seed}) async {
+      await startApp(tester, user: seller, seed: seed);
+      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'My listings');
+    }
+
+    void seedThree() {
+      listings.listings
+        ..['p1'] = makeListing('p1', 's1', title: 'Published home')
+        ..['d1'] = makeListing('d1', 's1', status: ListingStatus.draft, title: 'Draft home', photos: const [])
+        ..['x1'] = makeListing('x1', 's1', status: ListingStatus.sold, title: 'Sold home')
+        ..['o1'] = makeListing('o1', 's2', title: 'Someone else home');
+    }
+
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Listing options'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows only my listings, split into tabs with counts', (tester) async {
+      await openMyListings(tester, seed: seedThree);
+      expect(find.text('Published (1)'), findsOneWidget);
+      expect(find.text('Drafts (1)'), findsOneWidget);
+      expect(find.text('Sold (1)'), findsOneWidget);
+      expect(find.text('Archived (0)'), findsOneWidget);
+      expect(find.text('Published home'), findsOneWidget);
+      expect(find.text('\$300,000'), findsOneWidget);
+      expect(find.text('Someone else home'), findsNothing);
+    });
+
+    testWidgets('no listings shows a starting message', (tester) async {
+      await openMyListings(tester);
+      expect(find.textContaining("You haven't listed a home yet"), findsOneWidget);
+    });
+
+    testWidgets('mark as sold asks first, then moves it to Sold', (tester) async {
+      await openMyListings(tester, seed: seedThree);
+      await openMenu(tester);
+      await tapText(tester, 'Mark as sold');
+      expect(find.text('Mark as sold?'), findsOneWidget);
+
+      await tapText(tester, 'Cancel');
+      expect(listings.listings['p1']!.status, ListingStatus.published);
+
+      await openMenu(tester);
+      await tapText(tester, 'Mark as sold');
+      await tapText(tester, 'Mark as sold'); // the button in the dialog
+      expect(listings.listings['p1']!.status, ListingStatus.sold);
+      expect(find.text('Sold (2)'), findsOneWidget);
+      expect(find.text('Marked as sold.'), findsOneWidget);
+    });
+
+    testWidgets('a draft with no photos opens the form instead of publishing', (tester) async {
+      await openMyListings(tester, seed: seedThree);
+      await tapText(tester, 'Drafts (1)');
+      expect(find.text('No photos yet'), findsOneWidget);
+      await openMenu(tester);
+      await tapText(tester, 'Publish');
+      expect(listings.listings['d1']!.status, ListingStatus.draft);
+      expect(find.text('Edit listing'), findsOneWidget);
+    });
+
+    testWidgets('archive, then restore to drafts', (tester) async {
+      await openMyListings(tester, seed: () => listings.listings['p1'] = makeListing('p1', 's1'));
+      await openMenu(tester);
+      await tapText(tester, 'Archive');
+      await tapText(tester, 'Archive'); // confirm
+      expect(listings.listings['p1']!.status, ListingStatus.archived);
+
+      await tapText(tester, 'Archived (1)');
+      await openMenu(tester);
+      expect(find.text('Edit'), findsNothing); // archived listings can only be restored
+      await tapText(tester, 'Restore to drafts');
+      expect(listings.listings['p1']!.status, ListingStatus.draft);
+    });
+  });
+
+  group('viewing times', () {
+    const seller = AuthUser(uid: 's1', email: 's1@test.com');
+    final tomorrow = DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 1));
+    DateTime at(int hour, [int minute = 0]) => tomorrow.add(Duration(hours: hour, minutes: minute));
+
+    Future<void> openTimes(WidgetTester tester, {void Function()? seed}) async {
+      await startApp(tester, user: seller, seed: () {
+        listings.listings['p1'] = makeListing('p1', 's1');
+        seed?.call();
+      });
+      GoRouter.of(tester.element(find.byType(NavigationBar))).push('/viewing-times/p1');
+      await tester.pumpAndSettle();
+    }
+
+    // Tomorrow at 10:00 AM are the picker defaults, so OK, OK picks that.
+    Future<void> addTime(WidgetTester tester, String length) async {
+      await tapText(tester, 'Add time');
+      await tapText(tester, 'OK'); // date
+      await tapText(tester, 'OK'); // time
+      await tapText(tester, length);
+    }
+
+    testWidgets('seller adds a 30 minute time', (tester) async {
+      await openTimes(tester);
+      expect(find.textContaining('No viewing times yet'), findsOneWidget);
+
+      await addTime(tester, '30 min');
+      final slot = slots.slots['p1']!.single;
+      expect(slot.start, at(10));
+      expect(slot.end, at(10, 30));
+      expect(find.text('Open'), findsOneWidget);
+    });
+
+    testWidgets('a time that overlaps another one is rejected', (tester) async {
+      await openTimes(tester, seed: () {
+        slots.slots['p1'] = [ViewingSlot(id: 'a', start: at(10, 15), end: at(10, 45))];
+      });
+      await addTime(tester, '30 min');
+      expect(find.text('That overlaps another viewing time.'), findsOneWidget);
+      expect(slots.slots['p1'], hasLength(1));
+    });
+
+    testWidgets('open times can be removed, booked ones cannot', (tester) async {
+      await openTimes(tester, seed: () {
+        slots.slots['p1'] = [
+          ViewingSlot(id: 'open', start: at(9), end: at(9, 30)),
+          ViewingSlot(id: 'taken', start: at(11), end: at(11, 30), booked: true),
+        ];
+      });
+      expect(find.text('Booked by a buyer'), findsOneWidget);
+      expect(find.byTooltip('Remove time'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Remove time'));
+      await tester.pumpAndSettle();
+      expect(slots.slots['p1']!.map((s) => s.id), ['taken']);
+    });
+
+    testWidgets('the edit form links to viewing times', (tester) async {
+      // Tall screen so the button at the bottom of the form gets built.
+      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await openTimes(tester);
+      GoRouter.of(tester.element(find.byType(Scaffold).last)).push('/listing-form/p1');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Manage viewing times');
+      expect(find.text('Viewing times'), findsWidgets);
+      expect(find.text('Add time'), findsOneWidget);
     });
   });
 }
