@@ -2,28 +2,70 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:go_router/go_router.dart';
 import 'package:house_business/data/auth_repository.dart';
+import 'package:house_business/data/geocoder.dart';
+import 'package:house_business/data/listing_repository.dart';
+import 'package:house_business/data/photo_repository.dart';
+import 'package:house_business/data/slot_repository.dart';
 import 'package:house_business/data/user_repository.dart';
 import 'package:house_business/main.dart';
 import 'package:house_business/models/app_user.dart';
+import 'package:house_business/models/listing.dart';
+import 'package:house_business/models/viewing_slot.dart';
 
 import 'fakes/fake_auth_repository.dart';
+import 'fakes/fake_listing_repository.dart';
+import 'fakes/fake_photo_repository.dart';
 import 'fakes/fake_user_repository.dart';
 
 late FakeAuthRepository auth;
 late FakeUserRepository users;
+late FakeListingRepository listings;
+late FakeGeocoder geocoder;
+late FakePhotoPicker picker;
+late FakePhotoRepository photos;
+late FakeSlotRepository slots;
+
+Listing makeListing(String id, String sellerId,
+        {ListingStatus status = ListingStatus.published, String? title, List<String> photos = const ['https://p/1.jpg']}) =>
+    Listing(
+      id: id,
+      sellerId: sellerId,
+      status: status,
+      title: title ?? 'Home $id',
+      price: 300000,
+      type: HomeType.house,
+      beds: 3,
+      baths: 2,
+      city: 'Atlanta',
+      zip: '30303',
+      photos: photos,
+    );
 
 // buyer@test.com already has a buyer profile. New accounts have none.
-Future<void> startApp(WidgetTester tester, {AuthUser? user}) async {
+Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? seed}) async {
   auth = FakeAuthRepository(startUser: user);
   users = FakeUserRepository()
     ..addProfile('uid-buyer@test.com', 'Bob Buyer', UserRole.buyer)
     ..addProfile('u1', 'Bob Buyer', UserRole.buyer)
-    ..addProfile('s1', 'Sam Seller', UserRole.seller);
+    ..addProfile('s1', 'Sam Seller', UserRole.seller)
+    ..addProfile('s2', 'Sue Seller', UserRole.seller);
+  listings = FakeListingRepository();
+  geocoder = FakeGeocoder();
+  picker = FakePhotoPicker();
+  photos = FakePhotoRepository();
+  slots = FakeSlotRepository();
+  seed?.call();
   await tester.pumpWidget(ProviderScope(
     overrides: [
       authRepositoryProvider.overrideWithValue(auth),
       userRepositoryProvider.overrideWithValue(users),
+      listingRepositoryProvider.overrideWithValue(listings),
+      geocoderProvider.overrideWithValue(geocoder),
+      photoPickerProvider.overrideWithValue(picker),
+      photoRepositoryProvider.overrideWithValue(photos),
+      slotRepositoryProvider.overrideWithValue(slots),
     ],
     child: const HouseBusinessApp(),
   ));
@@ -215,6 +257,396 @@ void main() {
       await tapText(tester, 'Save and continue');
       expect(find.textContaining("Can't reach the server"), findsOneWidget);
       expect(find.text(setupTitle), findsOneWidget);
+    });
+  });
+
+  group('listing form', () {
+    const seller = AuthUser(uid: 's1', email: 's1@test.com');
+
+    // A tall screen so the whole form is built and every field can be found.
+    void tallScreen(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+    }
+
+    Listing saved(String id, String sellerId) => Listing(
+          id: id,
+          sellerId: sellerId,
+          status: ListingStatus.published,
+          title: 'Old title',
+          price: 300000,
+          type: HomeType.house,
+          beds: 3,
+          baths: 2,
+          address: '1 Oak St',
+          city: 'Atlanta',
+          zip: '30303',
+          location: const ListingLocation(lat: 33.7, lng: -84.4, geohash: 'dn5bnzzzz'),
+          photos: const ['https://old/1.jpg', 'https://old/2.jpg'],
+        );
+
+    Future<void> addPhotos(WidgetTester tester, List<PickedPhoto> picked) async {
+      picker.next = picked;
+      await tapText(tester, 'Add photos');
+    }
+
+    Future<void> openNewListing(WidgetTester tester) async {
+      tallScreen(tester);
+      await startApp(tester, user: seller);
+      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'My listings');
+      await tapText(tester, 'New listing');
+      expect(find.text('Price'), findsOneWidget);
+    }
+
+    Future<void> openPath(WidgetTester tester, AuthUser user, String path, {void Function()? seed}) async {
+      tallScreen(tester);
+      await startApp(tester, user: user, seed: seed);
+      GoRouter.of(tester.element(find.byType(NavigationBar))).push(path);
+      await tester.pumpAndSettle();
+    }
+
+    // Fills every required field and adds one photo so it can be published.
+    Future<void> fillRequired(WidgetTester tester, {bool photo = true}) async {
+      if (photo) await addPhotos(tester, [fakePhoto()]);
+      await tester.enterText(field('Title'), 'Sunny 3 bed near the park');
+      await tester.enterText(field('Price'), '350,000');
+      await tester.enterText(field('Beds'), '3');
+      await tester.enterText(field('Baths'), '2.5');
+      await tester.enterText(field('Street address (optional)'), '12 Main St');
+      await tester.enterText(field('City'), 'Atlanta');
+      await tester.enterText(field('ZIP'), '30303');
+    }
+
+    testWidgets('empty form shows errors and saves nothing', (tester) async {
+      await openNewListing(tester);
+      await tapText(tester, 'Publish');
+      expect(find.text('Enter a title.'), findsOneWidget);
+      expect(find.text('Enter a price.'), findsOneWidget);
+      expect(find.text('Enter the ZIP.'), findsOneWidget);
+      expect(find.text('Fix the fields in red.'), findsOneWidget);
+      expect(listings.listings, isEmpty);
+    });
+
+    testWidgets('seller publishes a listing', (tester) async {
+      await openNewListing(tester);
+      await fillRequired(tester);
+      await tester.enterText(field('Sq ft'), '1600');
+      await tapText(tester, 'Condo');
+      await tapText(tester, 'Garage');
+      await tapText(tester, 'Publish');
+
+      final l = listings.listings.values.single;
+      expect(l.sellerId, 's1');
+      expect(l.status, ListingStatus.published);
+      expect(l.price, 350000);
+      expect(l.baths, 2.5);
+      expect(l.type, HomeType.condo);
+      expect(l.sqft, 1600);
+      expect(l.yearBuilt, isNull);
+      expect(l.amenities, ['Garage']);
+      expect(l.location, isNotNull);
+      expect(l.photos, ['https://fake.storage/listing_photos/s1/new1/1-10b.jpg']);
+      expect(geocoder.lookups, ['12 Main St, Atlanta, 30303']);
+
+      // Back on My listings with a message.
+      expect(find.text('Price'), findsNothing);
+      expect(find.textContaining('Listing published.'), findsOneWidget);
+    });
+
+    testWidgets('address not found on the map still saves the draft', (tester) async {
+      await openNewListing(tester);
+      geocoder.found = false;
+      await fillRequired(tester);
+      await tapText(tester, 'Save as draft');
+
+      final l = listings.listings.values.single;
+      expect(l.status, ListingStatus.draft);
+      expect(l.location, isNull);
+      expect(find.textContaining("couldn't find that address"), findsOneWidget);
+    });
+
+    testWidgets('offline save says it will upload later', (tester) async {
+      await openNewListing(tester);
+      listings.offline = true;
+      await fillRequired(tester);
+      await tapText(tester, 'Publish');
+      expect(find.textContaining('No internet right now'), findsOneWidget);
+    });
+
+    testWidgets('server error shows a message and keeps the form', (tester) async {
+      await openNewListing(tester);
+      listings.failSave = true;
+      await fillRequired(tester);
+      await tapText(tester, 'Publish');
+      expect(find.textContaining("Can't reach the server"), findsOneWidget);
+      expect(find.text('Price'), findsOneWidget);
+    });
+
+    testWidgets('edit fills the form and skips the map lookup when the address is the same', (tester) async {
+      await openPath(tester, seller, '/listing-form/l1',
+          seed: () => listings.listings['l1'] = saved('l1', 's1'));
+      expect(find.text('Edit listing'), findsOneWidget);
+      expect(find.text('Old title'), findsOneWidget);
+      expect(find.text('Unpublish'), findsOneWidget);
+
+      await tester.enterText(field('Price'), '289000');
+      await tapText(tester, 'Save changes');
+      expect(listings.listings['l1']!.price, 289000);
+      expect(listings.listings['l1']!.status, ListingStatus.published);
+      expect(listings.listings['l1']!.location, isNotNull);
+      expect(geocoder.lookups, isEmpty);
+    });
+
+    testWidgets("a seller can't edit someone else's listing", (tester) async {
+      await openPath(tester, seller, '/listing-form/l2',
+          seed: () => listings.listings['l2'] = saved('l2', 's2'));
+      expect(find.text('You can only edit your own listings.'), findsOneWidget);
+      expect(find.text('Save changes'), findsNothing);
+    });
+
+    testWidgets("a buyer can't open the form", (tester) async {
+      await openPath(tester, const AuthUser(uid: 'u1', email: 'buyer@test.com'), '/listing-form');
+      expect(find.text('Only sellers can make listings.'), findsOneWidget);
+    });
+
+    testWidgets('publishing needs a photo, a draft does not', (tester) async {
+      await openNewListing(tester);
+      await fillRequired(tester, photo: false);
+      await tapText(tester, 'Publish');
+      expect(find.textContaining('Add at least one photo before publishing'), findsOneWidget);
+      expect(listings.listings, isEmpty);
+
+      await tapText(tester, 'Save as draft');
+      expect(listings.listings.values.single.photos, isEmpty);
+    });
+
+    testWidgets('photos upload in order and the chosen cover goes first', (tester) async {
+      await openNewListing(tester);
+      await fillRequired(tester, photo: false);
+      await addPhotos(tester, [fakePhoto(bytes: 11), fakePhoto(bytes: 12), fakePhoto(bytes: 13)]);
+      expect(find.text('Photos (3 of 12)'), findsOneWidget);
+      expect(picker.lastLimit, 12);
+
+      // Make the third photo the cover.
+      await tester.tap(find.byKey(const ValueKey('photo-2')));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Make cover photo');
+      await tapText(tester, 'Publish');
+
+      // Uploaded in the new order, into this seller's folder for this listing.
+      const base = 'https://fake.storage/listing_photos/s1/new1';
+      expect(photos.uploadedPaths.first, startsWith('listing_photos/s1/new1/'));
+      expect(listings.listings.values.single.photos, ['$base/1-13b.jpg', '$base/2-11b.jpg', '$base/3-12b.jpg']);
+    });
+
+    testWidgets('photos over 5 MB are skipped with a message', (tester) async {
+      await openNewListing(tester);
+      await addPhotos(tester, [fakePhoto(), fakePhoto(bytes: maxPhotoBytes + 1)]);
+      expect(find.text('Photos (1 of 12)'), findsOneWidget);
+      expect(find.textContaining('over 5 MB'), findsOneWidget);
+    });
+
+    testWidgets('a failed upload keeps the form, and trying again only uploads what is left', (tester) async {
+      await openNewListing(tester);
+      await fillRequired(tester, photo: false);
+      await addPhotos(tester, [fakePhoto(), fakePhoto()]);
+      photos.failOnUpload = 1; // the second upload fails
+
+      await tapText(tester, 'Publish');
+      expect(find.textContaining("Can't upload photos right now"), findsOneWidget);
+      expect(listings.listings, isEmpty);
+      expect(photos.uploadedPaths, hasLength(1));
+
+      await tapText(tester, 'Publish');
+      expect(photos.uploadedPaths, hasLength(2));
+      expect(listings.listings.values.single.photos, hasLength(2));
+    });
+
+    testWidgets('removing a saved photo deletes the file after saving', (tester) async {
+      await openPath(tester, seller, '/listing-form/l1',
+          seed: () => listings.listings['l1'] = saved('l1', 's1'));
+      expect(find.text('Photos (2 of 12)'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('photo-0')));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Remove photo');
+      expect(photos.deleted, isEmpty); // not until the save works
+
+      await tapText(tester, 'Save changes');
+      expect(listings.listings['l1']!.photos, ['https://old/2.jpg']);
+      expect(photos.deleted, ['https://old/1.jpg']);
+    });
+
+    testWidgets('leaving with changes asks first', (tester) async {
+      await openNewListing(tester);
+      await tester.enterText(field('Title'), 'Half done');
+      await tester.pump();
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Keep editing');
+      expect(find.text('Half done'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Discard');
+      expect(find.text('Price'), findsNothing);
+      expect(listings.listings, isEmpty);
+    });
+  });
+
+  group('my listings', () {
+    const seller = AuthUser(uid: 's1', email: 's1@test.com');
+
+    Future<void> openMyListings(WidgetTester tester, {void Function()? seed}) async {
+      await startApp(tester, user: seller, seed: seed);
+      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'My listings');
+    }
+
+    void seedThree() {
+      listings.listings
+        ..['p1'] = makeListing('p1', 's1', title: 'Published home')
+        ..['d1'] = makeListing('d1', 's1', status: ListingStatus.draft, title: 'Draft home', photos: const [])
+        ..['x1'] = makeListing('x1', 's1', status: ListingStatus.sold, title: 'Sold home')
+        ..['o1'] = makeListing('o1', 's2', title: 'Someone else home');
+    }
+
+    Future<void> openMenu(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Listing options'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows only my listings, split into tabs with counts', (tester) async {
+      await openMyListings(tester, seed: seedThree);
+      expect(find.text('Published (1)'), findsOneWidget);
+      expect(find.text('Drafts (1)'), findsOneWidget);
+      expect(find.text('Sold (1)'), findsOneWidget);
+      expect(find.text('Archived (0)'), findsOneWidget);
+      expect(find.text('Published home'), findsOneWidget);
+      expect(find.text('\$300,000'), findsOneWidget);
+      expect(find.text('Someone else home'), findsNothing);
+    });
+
+    testWidgets('no listings shows a starting message', (tester) async {
+      await openMyListings(tester);
+      expect(find.textContaining("You haven't listed a home yet"), findsOneWidget);
+    });
+
+    testWidgets('mark as sold asks first, then moves it to Sold', (tester) async {
+      await openMyListings(tester, seed: seedThree);
+      await openMenu(tester);
+      await tapText(tester, 'Mark as sold');
+      expect(find.text('Mark as sold?'), findsOneWidget);
+
+      await tapText(tester, 'Cancel');
+      expect(listings.listings['p1']!.status, ListingStatus.published);
+
+      await openMenu(tester);
+      await tapText(tester, 'Mark as sold');
+      await tapText(tester, 'Mark as sold'); // the button in the dialog
+      expect(listings.listings['p1']!.status, ListingStatus.sold);
+      expect(find.text('Sold (2)'), findsOneWidget);
+      expect(find.text('Marked as sold.'), findsOneWidget);
+    });
+
+    testWidgets('a draft with no photos opens the form instead of publishing', (tester) async {
+      await openMyListings(tester, seed: seedThree);
+      await tapText(tester, 'Drafts (1)');
+      expect(find.text('No photos yet'), findsOneWidget);
+      await openMenu(tester);
+      await tapText(tester, 'Publish');
+      expect(listings.listings['d1']!.status, ListingStatus.draft);
+      expect(find.text('Edit listing'), findsOneWidget);
+    });
+
+    testWidgets('archive, then restore to drafts', (tester) async {
+      await openMyListings(tester, seed: () => listings.listings['p1'] = makeListing('p1', 's1'));
+      await openMenu(tester);
+      await tapText(tester, 'Archive');
+      await tapText(tester, 'Archive'); // confirm
+      expect(listings.listings['p1']!.status, ListingStatus.archived);
+
+      await tapText(tester, 'Archived (1)');
+      await openMenu(tester);
+      expect(find.text('Edit'), findsNothing); // archived listings can only be restored
+      await tapText(tester, 'Restore to drafts');
+      expect(listings.listings['p1']!.status, ListingStatus.draft);
+    });
+  });
+
+  group('viewing times', () {
+    const seller = AuthUser(uid: 's1', email: 's1@test.com');
+    final tomorrow = DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 1));
+    DateTime at(int hour, [int minute = 0]) => tomorrow.add(Duration(hours: hour, minutes: minute));
+
+    Future<void> openTimes(WidgetTester tester, {void Function()? seed}) async {
+      await startApp(tester, user: seller, seed: () {
+        listings.listings['p1'] = makeListing('p1', 's1');
+        seed?.call();
+      });
+      GoRouter.of(tester.element(find.byType(NavigationBar))).push('/viewing-times/p1');
+      await tester.pumpAndSettle();
+    }
+
+    // Tomorrow at 10:00 AM are the picker defaults, so OK, OK picks that.
+    Future<void> addTime(WidgetTester tester, String length) async {
+      await tapText(tester, 'Add time');
+      await tapText(tester, 'OK'); // date
+      await tapText(tester, 'OK'); // time
+      await tapText(tester, length);
+    }
+
+    testWidgets('seller adds a 30 minute time', (tester) async {
+      await openTimes(tester);
+      expect(find.textContaining('No viewing times yet'), findsOneWidget);
+
+      await addTime(tester, '30 min');
+      final slot = slots.slots['p1']!.single;
+      expect(slot.start, at(10));
+      expect(slot.end, at(10, 30));
+      expect(find.text('Open'), findsOneWidget);
+    });
+
+    testWidgets('a time that overlaps another one is rejected', (tester) async {
+      await openTimes(tester, seed: () {
+        slots.slots['p1'] = [ViewingSlot(id: 'a', start: at(10, 15), end: at(10, 45))];
+      });
+      await addTime(tester, '30 min');
+      expect(find.text('That overlaps another viewing time.'), findsOneWidget);
+      expect(slots.slots['p1'], hasLength(1));
+    });
+
+    testWidgets('open times can be removed, booked ones cannot', (tester) async {
+      await openTimes(tester, seed: () {
+        slots.slots['p1'] = [
+          ViewingSlot(id: 'open', start: at(9), end: at(9, 30)),
+          ViewingSlot(id: 'taken', start: at(11), end: at(11, 30), booked: true),
+        ];
+      });
+      expect(find.text('Booked by a buyer'), findsOneWidget);
+      expect(find.byTooltip('Remove time'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Remove time'));
+      await tester.pumpAndSettle();
+      expect(slots.slots['p1']!.map((s) => s.id), ['taken']);
+    });
+
+    testWidgets('the edit form links to viewing times', (tester) async {
+      // Tall screen so the button at the bottom of the form gets built.
+      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await openTimes(tester);
+      GoRouter.of(tester.element(find.byType(Scaffold).last)).push('/listing-form/p1');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Manage viewing times');
+      expect(find.text('Viewing times'), findsWidgets);
+      expect(find.text('Add time'), findsOneWidget);
     });
   });
 }
