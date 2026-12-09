@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/listing.dart';
+import '../models/search_filters.dart';
 
 // Thrown with a message that is ok to show on screen.
 class ListingFailure implements Exception {
@@ -25,6 +26,9 @@ class FeedPage {
 abstract class ListingRepository {
   // Published listings, newest first, a page at a time.
   Future<FeedPage> fetchFeed({Object? after, int limit = 10});
+
+  // Published listings that match the filters, cheapest first.
+  Future<List<Listing>> search(SearchFilters filters);
 
   // A new ID before saving, so photos can be uploaded to the right folder first.
   String newListingId();
@@ -111,6 +115,26 @@ class FirebaseListingRepository implements ListingRepository {
       throw ListingFailure(e.code == 'unavailable'
           ? "Can't reach the server. Check your internet connection."
           : 'Could not load homes (${e.code}). Pull down to try again.');
+    }
+  }
+
+  @override
+  Future<List<Listing>> search(SearchFilters filters) async {
+    // Firestore does the city and price part. ZIP, beds, and type are checked in the app.
+    Query<Map<String, dynamic>> query = _listings.where('status', isEqualTo: 'published');
+    if (filters.city != null) query = query.where('city', isEqualTo: cityCase(filters.city!));
+    if (filters.minPrice != null) query = query.where('price', isGreaterThanOrEqualTo: filters.minPrice);
+    if (filters.maxPrice != null) query = query.where('price', isLessThanOrEqualTo: filters.maxPrice);
+    try {
+      final snap = await query.orderBy('price').limit(200).get();
+      return snap.docs
+          .map((d) => Listing.fromMap(d.id, d.data()))
+          .nonNulls
+          .where(filters.matches)
+          .toList();
+    } on FirebaseException catch (e) {
+      debugPrint('[listings] search failed: ${e.code}');
+      throw const ListingFailure("Search didn't work. Check your internet connection and try again.");
     }
   }
 

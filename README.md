@@ -43,6 +43,9 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * The seller sees "Edit listing" on their own homes instead of Message, and can see their own drafts
 * Buyers who open a draft, sold, or archived home get "This home isn't for sale anymore"
 * The page updates live if the seller changes the price
+* Search by city, ZIP, min and max price, beds (1+ to 4+), and home type. Results show cheapest first with a count
+* City search doesn't care about capitals, so "atlanta" finds Atlanta
+* Firestore filters by city and price, and the app checks ZIP, beds, and type
 * More features coming as I build them
 
 ## How to run
@@ -80,7 +83,7 @@ All of these are in `firestore.rules` and `storage.rules`.
 These are in `firestore.indexes.json`.
 
 * Browse feed: status + newest first
-* Search: status + city + type + price, and status + city + price
+* Search: status + city + type + price, status + city + price, and status + price
 * Search by ZIP: status + ZIP + beds
 * My listings: seller + last updated
 * Chats: my chats + newest message

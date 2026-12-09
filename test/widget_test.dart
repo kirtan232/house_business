@@ -35,6 +35,8 @@ Listing makeListing(String id, String sellerId,
         {ListingStatus status = ListingStatus.published,
         String? title,
         int price = 300000,
+        int beds = 3,
+        String city = 'Atlanta',
         List<String> photos = const ['https://p/1.jpg']}) =>
     Listing(
       id: id,
@@ -43,9 +45,9 @@ Listing makeListing(String id, String sellerId,
       title: title ?? 'Home $id',
       price: price,
       type: HomeType.house,
-      beds: 3,
+      beds: beds,
       baths: 2,
-      city: 'Atlanta',
+      city: city,
       zip: '30303',
       photos: photos,
     );
@@ -859,11 +861,74 @@ void main() {
       expect(find.text('Message'), findsNothing);
     });
 
-    testWidgets('the page updates when the seller changes the price', (tester) async {
+    testWidgets('the page updates live when the seller changes the price', (tester) async {
       await openDetails(tester, buyer, home());
       await listings.updateListing(listings.listings['h1']!.copyWith(price: 275000));
       await tester.pumpAndSettle();
       expect(find.text('\$275,000'), findsOneWidget);
+    });
+  });
+
+  group('search', () {
+    const buyer = AuthUser(uid: 'u1', email: 'buyer@test.com');
+
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+      view.physicalSize = const Size(1080, 6000);
+      view.devicePixelRatio = 2.7;
+      addTearDown(view.reset);
+    });
+
+    Future<void> openSearch(WidgetTester tester) async {
+      await startApp(tester, user: buyer, seed: () {
+        listings.listings
+          ..['a1'] = makeListing('a1', 's1', city: 'Atlanta', beds: 3, price: 310000)
+          ..['a2'] = makeListing('a2', 's1', city: 'Atlanta', beds: 2, price: 250000)
+          ..['a3'] = makeListing('a3', 's1', city: 'Atlanta', beds: 4, price: 280000)
+          ..['d1'] = makeListing('d1', 's1', city: 'Decatur', beds: 4, price: 400000);
+      });
+      await tester.tap(find.byTooltip('Search and filters'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('city and beds filters show matches, cheapest first', (tester) async {
+      await openSearch(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'City'), 'atlanta');
+      await tapText(tester, '3+');
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 homes, lowest price first'), findsOneWidget);
+      final cheap = tester.getTopLeft(find.text('\$280,000')).dy;
+      final pricey = tester.getTopLeft(find.text('\$310,000')).dy;
+      expect(cheap, lessThan(pricey));
+      expect(find.text('\$250,000'), findsNothing); // only 2 beds
+      expect(find.text('\$400,000'), findsNothing); // Decatur
+    });
+
+    testWidgets('no matches says so', (tester) async {
+      await openSearch(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'City'), 'Boston');
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+      await tester.pumpAndSettle();
+      expect(find.text('No homes match. Try fewer filters.'), findsOneWidget);
+    });
+
+    testWidgets('a short ZIP shows an error and does not search', (tester) async {
+      await openSearch(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'ZIP'), '303');
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+      await tester.pumpAndSettle();
+      expect(find.text('ZIP must be 5 digits.'), findsOneWidget);
+      expect(find.textContaining('lowest price first'), findsNothing);
+    });
+
+    testWidgets('a failed search shows a message', (tester) async {
+      await openSearch(tester);
+      listings.failSearch = true;
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("Search didn't work"), findsOneWidget);
     });
   });
 }

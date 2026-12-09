@@ -4,6 +4,7 @@ import 'package:house_business/data/geocoder.dart';
 import 'package:house_business/data/listing_repository.dart';
 import 'package:house_business/data/slot_repository.dart';
 import 'package:house_business/models/listing.dart';
+import 'package:house_business/models/search_filters.dart';
 import 'package:house_business/models/viewing_slot.dart';
 
 const _offlineError = ListingFailure("Can't reach the server. Check your internet connection.");
@@ -35,6 +36,15 @@ class FakeListingRepository implements ListingRepository {
     final start = after as int? ?? 0;
     final page = published.skip(start).take(limit).toList();
     return FeedPage(page, start + page.length, hasMore: start + page.length < published.length);
+  }
+
+  bool failSearch = false;
+
+  @override
+  Future<List<Listing>> search(SearchFilters filters) async {
+    if (failSearch) throw const ListingFailure("Search didn't work. Check your internet connection and try again.");
+    return listings.values.where((l) => l.isPublished && filters.matches(l)).toList()
+      ..sort((a, b) => a.price.compareTo(b.price));
   }
 
   @override

@@ -5,6 +5,7 @@ import 'package:house_business/core/geohash.dart';
 import 'package:house_business/core/maps.dart';
 import 'package:house_business/core/validators.dart';
 import 'package:house_business/models/listing.dart';
+import 'package:house_business/models/search_filters.dart';
 import 'package:house_business/models/viewing_slot.dart';
 
 const sample = Listing(
@@ -110,6 +111,26 @@ void main() {
     test('full address skips a missing street', () {
       expect(sample.fullAddress, 'Atlanta, 30303');
     });
+  });
+
+  group('SearchFilters', () {
+    test('no filters matches everything', () => expect(const SearchFilters().matches(sample), isTrue));
+    test('city ignores upper and lower case', () {
+      expect(const SearchFilters(city: 'atlanta').matches(sample), isTrue);
+      expect(const SearchFilters(city: 'Decatur').matches(sample), isFalse);
+    });
+    test('price range includes the ends (boundary)', () {
+      expect(const SearchFilters(minPrice: 250000, maxPrice: 250000).matches(sample), isTrue);
+      expect(const SearchFilters(minPrice: 250001).matches(sample), isFalse);
+      expect(const SearchFilters(maxPrice: 249999).matches(sample), isFalse);
+    });
+    test('beds is a minimum, and type and ZIP must match', () {
+      expect(const SearchFilters(minBeds: 3).matches(sample), isTrue);
+      expect(const SearchFilters(minBeds: 4).matches(sample), isFalse);
+      expect(const SearchFilters(type: HomeType.condo).matches(sample), isFalse);
+      expect(const SearchFilters(zip: '30303').matches(sample), isTrue);
+    });
+    test('cityCase fixes the capitals', () => expect(cityCase('  new  york '), 'New York'));
   });
 
   group('googleMapsUrl', () {
