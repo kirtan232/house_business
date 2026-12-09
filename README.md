@@ -98,6 +98,16 @@ To run it on the real project:
 * To remove the sample homes: `npm run seed -- --reset --yes`
 * To try it on the emulator first: `npm run seed:emulator`
 
+## Cloud Functions
+
+These are in `functions/index.js` (JavaScript, region us-east1). They use the Admin SDK, so they can write things the app is not allowed to.
+
+* `bookViewing` - the app calls this to book a time. It runs in a transaction, so if two buyers tap the same time at once only one gets it and the other is told to pick another time. It also checks the home is published and that sellers can't book their own home
+* `onMessageCreated` - when a chat message is sent, it saves a short preview and the time on the chat so the Messages tab shows the newest chat on top
+* `onViewingUpdated` - when a viewing is cancelled or declined, it opens the time slot again so someone else can book it
+* Tests: `cd functions`, `npm install`, then `npm test`. This runs 6 tests on the emulators, including two buyers booking the same time at once
+* Deploy: `firebase deploy --only functions`
+
 ## Security rules
 
 All of these are in `firestore.rules` and `storage.rules`.
@@ -134,6 +144,7 @@ These are in `firestore.indexes.json`.
 * `lib/features/` - one folder per part of the app (auth, browse, listing, saved, messages, viewings, seller, profile)
 * `rules_test/` - security rules tests that run in the Firebase emulator
 * `seed/` - script that adds the 60 sample homes
+* `functions/` - Cloud Functions for booking and chat previews, with their tests
 * `docs/` - proposal and wireframes
 
 ## Known limitations
