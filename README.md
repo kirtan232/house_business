@@ -31,6 +31,21 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * Sellers add viewing times by picking a day, a start time, and 30 min, 45 min, or 1 hour
 * A new time must be at least 30 minutes away, within 90 days, and can't overlap another time
 * Open times can be removed. Booked times can't, so a buyer's viewing doesn't disappear
+* Browse shows published homes as photo cards, newest first, with price, beds, baths, sq ft, and address
+* Cards show the home type, a "New" badge for the last 7 days, and how many photos there are
+* The feed loads 10 homes at a time and gets the next 10 before you reach the bottom
+* Pull down to refresh. If loading fails, the homes already shown stay and there is a Try again button
+* Photos are saved on the phone after the first load, so scrolling back and opening the app offline is fast
+* The listing page has a photo gallery you can swipe, and tapping a photo opens it full screen with pinch to zoom
+* It shows price, beds, baths, sq ft, address, type, year built, lot size, price per sq ft, how long it has been listed, the description, and amenities. Missing facts say "Not listed"
+* A small Google map shows where the home is. "Open in Google Maps" opens the Maps app at that spot, or searches the address if there is no map pin
+* It shows who listed it, but never their email or phone. Buyers use Message or Book a viewing
+* The seller sees "Edit listing" on their own homes instead of Message, and can see their own drafts
+* Buyers who open a draft, sold, or archived home get "This home isn't for sale anymore"
+* The page updates live if the seller changes the price
+* Search by city, ZIP, min and max price, beds (1+ to 4+), and home type. Results show cheapest first with a count
+* City search doesn't care about capitals, so "atlanta" finds Atlanta
+* Firestore filters by city and price, and the app checks ZIP, beds, and type
 * More features coming as I build them
 
 ## How to run
@@ -45,6 +60,7 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 
 * Turn on Email/Password and Google in Authentication
 * Add your debug SHA-1 to the Android app in Project settings (needed for Google sign in)
+* For the map: in Google Cloud console turn on "Maps SDK for Android", make an API key, and add `MAPS_API_KEY=your-key` to `android/local.properties`. That file is not in git, so the key stays private. Without it the map is blank, but "Open in Google Maps" still works
 * Deploy the rules: `firebase deploy --only firestore:rules,storage`
 
 ## Seed data
@@ -93,7 +109,7 @@ All of these are in `firestore.rules` and `storage.rules`.
 These are in `firestore.indexes.json`.
 
 * Browse feed: status + newest first
-* Search: status + city + type + price, and status + city + price
+* Search: status + city + type + price, status + city + price, and status + price
 * Search by ZIP: status + ZIP + beds
 * My listings: seller + last updated
 * Chats: my chats + newest message

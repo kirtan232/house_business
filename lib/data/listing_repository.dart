@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/listing.dart';
+import '../models/search_filters.dart';
 
 // Thrown with a message that is ok to show on screen.
 class ListingFailure implements Exception {
@@ -14,11 +15,28 @@ class ListingFailure implements Exception {
   String toString() => message;
 }
 
+// One page of the browse feed. Pass cursor back in to get the next page.
+class FeedPage {
+  const FeedPage(this.listings, this.cursor, {required this.hasMore});
+  final List<Listing> listings;
+  final Object? cursor; // where the next page starts, the screen doesn't look inside it
+  final bool hasMore;
+}
+
 abstract class ListingRepository {
+  // Published listings, newest first, a page at a time.
+  Future<FeedPage> fetchFeed({Object? after, int limit = 10});
+
+  // Published listings that match the filters, cheapest first.
+  Future<List<Listing>> search(SearchFilters filters);
+
   // A new ID before saving, so photos can be uploaded to the right folder first.
   String newListingId();
 
   Future<Listing?> getListing(String id);
+
+  // Live copy of one listing. Emits null if it doesn't exist or you can't see it (someone else's draft).
+  Stream<Listing?> watchListing(String id);
 
   // Every listing this seller made, newest change first.
   Stream<List<Listing>> watchMyListings(String sellerId);
@@ -55,6 +73,68 @@ class FirebaseListingRepository implements ListingRepository {
       // The rules hide drafts from everyone but the owner, and a missing listing looks the same.
       if (e.code == 'permission-denied') return null;
       throw ListingFailure(_friendly(e));
+    }
+  }
+
+  @override
+  Stream<Listing?> watchListing(String id) {
+    final controller = StreamController<Listing?>();
+    final sub = _listings.doc(id).snapshots().listen(
+      (snap) => controller.add(Listing.fromMap(snap.id, snap.data())),
+      onError: (Object e) {
+        // The rules hide drafts and archived homes from buyers. Show that as "not found".
+        if (e is FirebaseException && e.code == 'permission-denied') {
+          controller.add(null);
+        } else {
+          controller.addError(const ListingFailure("Can't load this home. Check your internet connection."));
+        }
+      },
+    );
+    controller.onCancel = sub.cancel;
+    return controller.stream;
+  }
+
+  @override
+  Future<FeedPage> fetchFeed({Object? after, int limit = 10}) async {
+    // Uses the (status, createdAt desc) index. The rules need the status filter,
+    // because buyers are only allowed to read published listings.
+    var query = _listings
+        .where('status', isEqualTo: 'published')
+        .orderBy('createdAt', descending: true)
+        .limit(limit);
+    if (after is DocumentSnapshot) query = query.startAfterDocument(after);
+    try {
+      final snap = await query.get();
+      return FeedPage(
+        snap.docs.map((d) => Listing.fromMap(d.id, d.data())).nonNulls.toList(),
+        snap.docs.isEmpty ? after : snap.docs.last,
+        hasMore: snap.docs.length == limit,
+      );
+    } on FirebaseException catch (e) {
+      debugPrint('[listings] feed failed: ${e.code}');
+      throw ListingFailure(e.code == 'unavailable'
+          ? "Can't reach the server. Check your internet connection."
+          : 'Could not load homes (${e.code}). Pull down to try again.');
+    }
+  }
+
+  @override
+  Future<List<Listing>> search(SearchFilters filters) async {
+    // Firestore does the city and price part. ZIP, beds, and type are checked in the app.
+    Query<Map<String, dynamic>> query = _listings.where('status', isEqualTo: 'published');
+    if (filters.city != null) query = query.where('city', isEqualTo: cityCase(filters.city!));
+    if (filters.minPrice != null) query = query.where('price', isGreaterThanOrEqualTo: filters.minPrice);
+    if (filters.maxPrice != null) query = query.where('price', isLessThanOrEqualTo: filters.maxPrice);
+    try {
+      final snap = await query.orderBy('price').limit(200).get();
+      return snap.docs
+          .map((d) => Listing.fromMap(d.id, d.data()))
+          .nonNulls
+          .where(filters.matches)
+          .toList();
+    } on FirebaseException catch (e) {
+      debugPrint('[listings] search failed: ${e.code}');
+      throw const ListingFailure("Search didn't work. Check your internet connection and try again.");
     }
   }
 

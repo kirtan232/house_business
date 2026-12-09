@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:house_business/core/maps.dart';
+import 'package:house_business/core/widgets/listing_image.dart';
+import 'package:house_business/core/widgets/listing_map.dart';
 import 'package:house_business/data/auth_repository.dart';
 import 'package:house_business/data/geocoder.dart';
 import 'package:house_business/data/listing_repository.dart';
@@ -26,19 +29,25 @@ late FakeGeocoder geocoder;
 late FakePhotoPicker picker;
 late FakePhotoRepository photos;
 late FakeSlotRepository slots;
+late List<Uri> openedUrls; // links the app tried to open
 
 Listing makeListing(String id, String sellerId,
-        {ListingStatus status = ListingStatus.published, String? title, List<String> photos = const ['https://p/1.jpg']}) =>
+        {ListingStatus status = ListingStatus.published,
+        String? title,
+        int price = 300000,
+        int beds = 3,
+        String city = 'Atlanta',
+        List<String> photos = const ['https://p/1.jpg']}) =>
     Listing(
       id: id,
       sellerId: sellerId,
       status: status,
       title: title ?? 'Home $id',
-      price: 300000,
+      price: price,
       type: HomeType.house,
-      beds: 3,
+      beds: beds,
       baths: 2,
-      city: 'Atlanta',
+      city: city,
       zip: '30303',
       photos: photos,
     );
@@ -56,6 +65,8 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
   picker = FakePhotoPicker();
   photos = FakePhotoRepository();
   slots = FakeSlotRepository();
+  openedUrls = [];
+  listings.viewerId = user?.uid;
   seed?.call();
   await tester.pumpWidget(ProviderScope(
     overrides: [
@@ -66,6 +77,10 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
       photoPickerProvider.overrideWithValue(picker),
       photoRepositoryProvider.overrideWithValue(photos),
       slotRepositoryProvider.overrideWithValue(slots),
+      openUrlProvider.overrideWithValue((uri) async {
+        openedUrls.add(uri);
+        return true;
+      }),
     ],
     child: const HouseBusinessApp(),
   ));
@@ -86,10 +101,16 @@ Future<void> logIn(WidgetTester tester) async {
   await tapText(tester, 'Log in');
 }
 
-const browseText = 'Listings feed goes here';
+const browseText = 'Homes for sale';
 const setupTitle = 'Set up your profile';
 
 void main() {
+  // The photo cache needs the phone's file system, which tests don't have.
+  setUpAll(() {
+    ListingImage.useSimpleImageForTests = true;
+    ListingMap.useSimpleMapForTests = true;
+  });
+
   group('login', () {
     testWidgets('signed out user lands on login', (tester) async {
       await startApp(tester);
@@ -647,6 +668,267 @@ void main() {
       await tapText(tester, 'Manage viewing times');
       expect(find.text('Viewing times'), findsWidgets);
       expect(find.text('Add time'), findsOneWidget);
+    });
+  });
+
+  group('browse feed', () {
+    const buyer = AuthUser(uid: 'u1', email: 'buyer@test.com');
+
+    // A normal phone screen (about 400 x 890), so cards are the size they are on a real phone.
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+      view.physicalSize = const Size(1080, 2400);
+      view.devicePixelRatio = 2.7;
+      addTearDown(view.reset);
+    });
+
+    // Prices go 100,001, 100,002, ... so each card can be found by its price.
+    void seedHomes(int count) {
+      for (var i = 1; i <= count; i++) {
+        listings.listings['h$i'] = makeListing('h$i', 's1', price: 100000 + i);
+      }
+    }
+
+    String priceOf(int i) => '\$${100 + (i ~/ 1000)},${(i % 1000).toString().padLeft(3, '0')}';
+
+    testWidgets('shows published homes as cards, not drafts', (tester) async {
+      await startApp(tester, user: buyer, seed: () {
+        seedHomes(2);
+        listings.listings['d1'] = makeListing('d1', 's1', status: ListingStatus.draft, price: 999000);
+      });
+      expect(find.text(priceOf(1)), findsOneWidget);
+      expect(find.text(priceOf(2)), findsOneWidget);
+      expect(find.text('3 bd · 2 ba'), findsNWidgets(2));
+      expect(find.text('\$999,000'), findsNothing);
+    });
+
+    testWidgets('loads 10 at a time as you scroll, then says that is all', (tester) async {
+      await startApp(tester, user: buyer, seed: () => seedHomes(25));
+      expect(listings.feedCalls, 1);
+
+      await tester.scrollUntilVisible(find.textContaining("That's all 25 homes"), 600,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+      expect(listings.feedCalls, 3); // 10 + 10 + 5
+      expect(find.text(priceOf(25)), findsOneWidget);
+    });
+
+    testWidgets('tapping a card opens that listing', (tester) async {
+      await startApp(tester, user: buyer, seed: () => seedHomes(1));
+      await tapText(tester, priceOf(1));
+      expect(find.text('Book a viewing'), findsOneWidget); // the details page
+    });
+
+    testWidgets('no homes yet shows a message', (tester) async {
+      await startApp(tester, user: buyer);
+      expect(find.textContaining('No homes for sale yet'), findsOneWidget);
+    });
+
+    testWidgets('a failed first load shows the error and Try again works', (tester) async {
+      await startApp(tester, user: buyer, seed: () {
+        seedHomes(1);
+        listings.failFeedOnCall = 1;
+      });
+      expect(find.textContaining("Can't reach the server"), findsOneWidget);
+
+      await tapText(tester, 'Try again');
+      expect(find.text(priceOf(1)), findsOneWidget);
+    });
+
+    testWidgets('if a later page fails, the homes shown stay and Try again carries on', (tester) async {
+      await startApp(tester, user: buyer, seed: () {
+        seedHomes(15);
+        listings.failFeedOnCall = 2; // the second page
+      });
+      final list = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('Try again'), 600, scrollable: list);
+      await tester.pumpAndSettle();
+      expect(find.textContaining("Can't reach the server"), findsOneWidget);
+      expect(find.text(priceOf(10)), findsOneWidget); // first page still there
+
+      await tapText(tester, 'Try again');
+      await tester.scrollUntilVisible(find.textContaining("That's all 15 homes"), 600, scrollable: list);
+      expect(find.text(priceOf(15)), findsOneWidget);
+    });
+
+    testWidgets('pull down to refresh shows a new listing', (tester) async {
+      await startApp(tester, user: buyer, seed: () => seedHomes(1));
+      listings.listings['h2'] = makeListing('h2', 's1', price: 100002);
+      expect(find.text(priceOf(2)), findsNothing);
+
+      await tester.fling(find.text(priceOf(1)), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text(priceOf(2)), findsOneWidget);
+    });
+  });
+
+  group('listing details', () {
+    const buyer = AuthUser(uid: 'u1', email: 'buyer@test.com');
+    const seller = AuthUser(uid: 's1', email: 's1@test.com');
+
+    // A tall phone so the whole page is built and every section can be found.
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+      view.physicalSize = const Size(1080, 6000);
+      view.devicePixelRatio = 2.7;
+      addTearDown(view.reset);
+    });
+
+    Listing home({ListingStatus status = ListingStatus.published, ListingLocation? location, int photoCount = 3}) =>
+        Listing(
+          id: 'h1',
+          sellerId: 's1',
+          status: status,
+          title: 'Sunny 3 bed near the park',
+          description: 'Big kitchen and a fenced yard.',
+          price: 300000,
+          type: HomeType.house,
+          beds: 3,
+          baths: 2,
+          sqft: 1600,
+          lotSize: 0.25,
+          address: '12 Main St',
+          city: 'Atlanta',
+          zip: '30303',
+          location: location,
+          amenities: const ['Garage', 'Yard'],
+          photos: [for (var i = 1; i <= photoCount; i++) 'https://p/$i.jpg'],
+        );
+
+    const spot = ListingLocation(lat: 33.75, lng: -84.39, geohash: 'dn5bp');
+
+    Future<void> openDetails(WidgetTester tester, AuthUser user, Listing listing) async {
+      await startApp(tester, user: user, seed: () => listings.listings['h1'] = listing);
+      GoRouter.of(tester.element(find.byType(NavigationBar))).push('/listing/h1');
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('shows the price, facts, amenities, map, and seller', (tester) async {
+      await openDetails(tester, buyer, home(location: spot));
+      expect(find.text('\$300,000'), findsOneWidget);
+      expect(find.text('3 bd · 2 ba · 1,600 sq ft'), findsOneWidget);
+      expect(find.text('12 Main St, Atlanta, 30303'), findsOneWidget);
+      expect(find.text('Not listed'), findsOneWidget); // year built is missing
+      expect(find.text('\$188/sq ft'), findsOneWidget);
+      expect(find.text('0.25 acres'), findsOneWidget);
+      expect(find.text('Garage'), findsOneWidget);
+      expect(find.text('Big kitchen and a fenced yard.'), findsOneWidget);
+      expect(find.text('Map'), findsOneWidget);
+      expect(find.text('Listed by Sam Seller'), findsOneWidget);
+      expect(find.text('Message'), findsOneWidget);
+      expect(find.text('Book a viewing'), findsOneWidget);
+    });
+
+    testWidgets('Open in Google Maps uses the map spot', (tester) async {
+      await openDetails(tester, buyer, home(location: spot));
+      await tapText(tester, 'Open in Google Maps');
+      expect(openedUrls.single.host, 'www.google.com');
+      expect(openedUrls.single.queryParameters['query'], '33.75,-84.39');
+    });
+
+    testWidgets('with no map pin it searches the address instead', (tester) async {
+      await openDetails(tester, buyer, home());
+      expect(find.text('Map'), findsNothing);
+      expect(find.textContaining('No map pin'), findsOneWidget);
+      await tapText(tester, 'Open in Google Maps');
+      expect(openedUrls.single.queryParameters['query'], '12 Main St, Atlanta, 30303');
+    });
+
+    testWidgets('photos swipe, and tapping one opens them full screen', (tester) async {
+      await openDetails(tester, buyer, home());
+      expect(find.text('1 / 3'), findsOneWidget);
+
+      await tester.drag(find.byType(PageView), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 3'), findsOneWidget);
+
+      await tester.tap(find.byType(PageView));
+      await tester.pumpAndSettle();
+      expect(find.text('2 of 3'), findsOneWidget);
+    });
+
+    testWidgets("a buyer can't see a draft and gets a clear message", (tester) async {
+      await openDetails(tester, buyer, home(status: ListingStatus.draft));
+      expect(find.textContaining("isn't for sale anymore"), findsOneWidget);
+      expect(find.text('Book a viewing'), findsNothing);
+    });
+
+    testWidgets('the seller sees their own draft with Edit instead of Message', (tester) async {
+      await openDetails(tester, seller, home(status: ListingStatus.draft));
+      expect(find.text('Draft - only you can see this'), findsOneWidget);
+      expect(find.text('Listed by you'), findsOneWidget);
+      expect(find.text('Edit listing'), findsOneWidget);
+      expect(find.text('Message'), findsNothing);
+    });
+
+    testWidgets('the page updates live when the seller changes the price', (tester) async {
+      await openDetails(tester, buyer, home());
+      await listings.updateListing(listings.listings['h1']!.copyWith(price: 275000));
+      await tester.pumpAndSettle();
+      expect(find.text('\$275,000'), findsOneWidget);
+    });
+  });
+
+  group('search', () {
+    const buyer = AuthUser(uid: 'u1', email: 'buyer@test.com');
+
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+      view.physicalSize = const Size(1080, 6000);
+      view.devicePixelRatio = 2.7;
+      addTearDown(view.reset);
+    });
+
+    Future<void> openSearch(WidgetTester tester) async {
+      await startApp(tester, user: buyer, seed: () {
+        listings.listings
+          ..['a1'] = makeListing('a1', 's1', city: 'Atlanta', beds: 3, price: 310000)
+          ..['a2'] = makeListing('a2', 's1', city: 'Atlanta', beds: 2, price: 250000)
+          ..['a3'] = makeListing('a3', 's1', city: 'Atlanta', beds: 4, price: 280000)
+          ..['d1'] = makeListing('d1', 's1', city: 'Decatur', beds: 4, price: 400000);
+      });
+      await tester.tap(find.byTooltip('Search and filters'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('city and beds filters show matches, cheapest first', (tester) async {
+      await openSearch(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'City'), 'atlanta');
+      await tapText(tester, '3+');
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 homes, lowest price first'), findsOneWidget);
+      final cheap = tester.getTopLeft(find.text('\$280,000')).dy;
+      final pricey = tester.getTopLeft(find.text('\$310,000')).dy;
+      expect(cheap, lessThan(pricey));
+      expect(find.text('\$250,000'), findsNothing); // only 2 beds
+      expect(find.text('\$400,000'), findsNothing); // Decatur
+    });
+
+    testWidgets('no matches says so', (tester) async {
+      await openSearch(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'City'), 'Boston');
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+      await tester.pumpAndSettle();
+      expect(find.text('No homes match. Try fewer filters.'), findsOneWidget);
+    });
+
+    testWidgets('a short ZIP shows an error and does not search', (tester) async {
+      await openSearch(tester);
+      await tester.enterText(find.widgetWithText(TextField, 'ZIP'), '303');
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+      await tester.pumpAndSettle();
+      expect(find.text('ZIP must be 5 digits.'), findsOneWidget);
+      expect(find.textContaining('lowest price first'), findsNothing);
+    });
+
+    testWidgets('a failed search shows a message', (tester) async {
+      await openSearch(tester);
+      listings.failSearch = true;
+      await tester.tap(find.widgetWithText(FilledButton, 'Search'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining("Search didn't work"), findsOneWidget);
     });
   });
 }

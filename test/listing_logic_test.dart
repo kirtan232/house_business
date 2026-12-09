@@ -2,8 +2,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:house_business/core/format.dart';
 import 'package:house_business/core/geohash.dart';
+import 'package:house_business/core/maps.dart';
 import 'package:house_business/core/validators.dart';
 import 'package:house_business/models/listing.dart';
+import 'package:house_business/models/search_filters.dart';
 import 'package:house_business/models/viewing_slot.dart';
 
 const sample = Listing(
@@ -111,6 +113,37 @@ void main() {
     });
   });
 
+  group('SearchFilters', () {
+    test('no filters matches everything', () => expect(const SearchFilters().matches(sample), isTrue));
+    test('city ignores upper and lower case', () {
+      expect(const SearchFilters(city: 'atlanta').matches(sample), isTrue);
+      expect(const SearchFilters(city: 'Decatur').matches(sample), isFalse);
+    });
+    test('price range includes the ends (boundary)', () {
+      expect(const SearchFilters(minPrice: 250000, maxPrice: 250000).matches(sample), isTrue);
+      expect(const SearchFilters(minPrice: 250001).matches(sample), isFalse);
+      expect(const SearchFilters(maxPrice: 249999).matches(sample), isFalse);
+    });
+    test('beds is a minimum, and type and ZIP must match', () {
+      expect(const SearchFilters(minBeds: 3).matches(sample), isTrue);
+      expect(const SearchFilters(minBeds: 4).matches(sample), isFalse);
+      expect(const SearchFilters(type: HomeType.condo).matches(sample), isFalse);
+      expect(const SearchFilters(zip: '30303').matches(sample), isTrue);
+    });
+    test('cityCase fixes the capitals', () => expect(cityCase('  new  york '), 'New York'));
+  });
+
+  group('googleMapsUrl', () {
+    test('uses the map spot when there is one', () {
+      final url = googleMapsUrl(sample.copyWith(location: const ListingLocation(lat: 33.7, lng: -84.4, geohash: 'x')));
+      expect(url.toString(), startsWith('https://www.google.com/maps/search/?'));
+      expect(url.queryParameters, {'api': '1', 'query': '33.7,-84.4'});
+    });
+    test('searches the address when there is no map spot', () {
+      expect(googleMapsUrl(sample).queryParameters['query'], 'Atlanta, 30303');
+    });
+  });
+
   group('slotProblem', () {
     final now = DateTime(2026, 12, 1, 9);
     DateTime at(int hour, [int minute = 0]) => DateTime(2026, 12, 2, hour, minute);
@@ -154,6 +187,19 @@ void main() {
       const big = Listing(sellerId: 's', status: ListingStatus.draft, title: 'Big', price: 1,
           type: HomeType.house, beds: 4, baths: 2, sqft: 1600, city: 'A', zip: '30303');
       expect(formatHomeFacts(big), '4 bd · 2 ba · 1,600 sq ft');
+    });
+    test('listed date', () {
+      final now = DateTime(2026, 12, 8, 15);
+      expect(formatListed(DateTime(2026, 12, 8, 9), now: now), 'Listed today');
+      expect(formatListed(DateTime(2026, 12, 7, 23), now: now), 'Listed yesterday');
+      expect(formatListed(DateTime(2026, 12, 1), now: now), 'Listed 7 days ago');
+      expect(formatListed(DateTime(2026, 10, 2), now: now), 'Listed Oct 2');
+    });
+    test('price per sq ft, or null with no sq ft', () {
+      const withSize = Listing(sellerId: 's', status: ListingStatus.draft, title: 'Big', price: 300000,
+          type: HomeType.house, beds: 3, baths: 2, sqft: 1600, city: 'A', zip: '30303');
+      expect(formatPricePerSqft(withSize), '\$188/sq ft');
+      expect(formatPricePerSqft(sample), isNull);
     });
     test('slot time', () {
       expect(formatSlot(DateTime(2026, 12, 5, 10), DateTime(2026, 12, 5, 10, 30)),

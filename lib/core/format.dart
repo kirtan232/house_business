@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart' show DateUtils;
 import 'package:intl/intl.dart';
 
 import '../models/listing.dart';
@@ -18,6 +19,20 @@ String formatHomeFacts(Listing l) => [
       '${formatNumber(l.baths)} ba',
       if (l.sqft != null) '${NumberFormat.decimalPattern('en_US').format(l.sqft)} sq ft',
     ].join(' · ');
+
+// "Listed today", "Listed 3 days ago", "Listed Nov 2"
+String formatListed(DateTime created, {DateTime? now}) {
+  final today = DateUtils.dateOnly(now ?? DateTime.now());
+  final days = today.difference(DateUtils.dateOnly(created)).inDays;
+  if (days <= 0) return 'Listed today';
+  if (days == 1) return 'Listed yesterday';
+  if (days < 30) return 'Listed $days days ago';
+  return 'Listed ${DateFormat('MMM d').format(created)}';
+}
+
+// "$187/sq ft", or null when sq ft is missing.
+String? formatPricePerSqft(Listing l) =>
+    l.sqft == null || l.sqft == 0 ? null : '${formatPrice((l.price / l.sqft!).round())}/sq ft';
 
 // "Sat, Dec 5 · 10:00 AM - 10:30 AM"
 String formatSlot(DateTime start, DateTime end) =>

@@ -170,6 +170,7 @@ class Listing {
   Listing copyWith({
     String? id,
     ListingStatus? status,
+    int? price,
     ListingLocation? location,
     bool clearLocation = false,
     List<String>? photos,
@@ -180,7 +181,7 @@ class Listing {
       status: status ?? this.status,
       title: title,
       description: description,
-      price: price,
+      price: price ?? this.price,
       type: type,
       beds: beds,
       baths: baths,
