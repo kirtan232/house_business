@@ -210,6 +210,24 @@ describe('listings', () => {
   it('nobody can delete a listing', async () => {
     await assertFails(deleteDoc(doc(db(SELLER), 'listings', 'pub')));
   });
+
+  // The seed script skips the rules (Admin SDK). This makes sure a seller could still
+  // save every sample home from the app, so editing one later won't be blocked.
+  it('every seed home passes the listing rules', async () => {
+    const { generateHomes } = require('../seed/homes');
+    const homes = generateHomes({ count: 60, sellerIds: [SELLER] });
+    for (const { id, location, ...home } of homes) {
+      const data = {
+        ...home,
+        status: home.status === 'sold' ? 'published' : home.status, // new listings start as draft or published
+        location: location && { ...location, geohash: 'dn5bp' },
+        photos: ['https://example.com/a.png'],
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      await assertSucceeds(setDoc(doc(db(SELLER), 'listings', id), data));
+    }
+  });
 });
 
 describe('viewing slots', () => {
