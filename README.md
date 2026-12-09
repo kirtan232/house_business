@@ -60,6 +60,7 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * Sellers can confirm or decline a request, and cancel a confirmed one. Buyers can cancel. Cancel asks first
 * When a viewing is cancelled or declined, the `onViewingUpdated` function opens that time again for other buyers
 * Each listing shows 3 similar homes with a match % and how the price compares. See Similar Homes below
+* Crashes are sent to Firebase Crashlytics, both Flutter errors and errors nothing caught. In debug builds the Profile tab has a "Test crash" button to check it works
 * More features coming as I build them
 
 ## How to run

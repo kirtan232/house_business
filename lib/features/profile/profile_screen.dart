@@ -1,3 +1,5 @@
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -47,6 +49,14 @@ class ProfileScreen extends ConsumerWidget {
             // The router sends the user back to login when this finishes.
             onTap: () => auth.signOut(),
           ),
+          // Only in debug builds: makes a crash so you can check it shows up in Crashlytics.
+          if (kDebugMode)
+            ListTile(
+              leading: const Icon(Icons.bug_report_outlined),
+              title: const Text('Test crash (debug only)'),
+              subtitle: const Text('Closes the app. Open it again to send the report.'),
+              onTap: () => FirebaseCrashlytics.instance.crash(),
+            ),
         ],
       ),
     );
