@@ -7,6 +7,7 @@ import 'package:house_business/core/maps.dart';
 import 'package:house_business/core/widgets/listing_image.dart';
 import 'package:house_business/core/widgets/listing_map.dart';
 import 'package:house_business/data/auth_repository.dart';
+import 'package:house_business/data/chat_repository.dart';
 import 'package:house_business/data/geocoder.dart';
 import 'package:house_business/data/listing_repository.dart';
 import 'package:house_business/data/photo_repository.dart';
@@ -19,6 +20,7 @@ import 'package:house_business/models/listing.dart';
 import 'package:house_business/models/viewing_slot.dart';
 
 import 'fakes/fake_auth_repository.dart';
+import 'fakes/fake_chat_repository.dart';
 import 'fakes/fake_listing_repository.dart';
 import 'fakes/fake_photo_repository.dart';
 import 'fakes/fake_saved_repository.dart';
@@ -32,6 +34,7 @@ late FakePhotoPicker picker;
 late FakePhotoRepository photos;
 late FakeSlotRepository slots;
 late FakeSavedRepository saved;
+late FakeChatRepository chats;
 late List<Uri> openedUrls; // links the app tried to open
 
 Listing makeListing(String id, String sellerId,
@@ -69,6 +72,7 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
   photos = FakePhotoRepository();
   slots = FakeSlotRepository();
   saved = FakeSavedRepository();
+  chats = FakeChatRepository();
   openedUrls = [];
   listings.viewerId = user?.uid;
   seed?.call();
@@ -82,6 +86,7 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
       photoRepositoryProvider.overrideWithValue(photos),
       slotRepositoryProvider.overrideWithValue(slots),
       savedRepositoryProvider.overrideWithValue(saved),
+      chatRepositoryProvider.overrideWithValue(chats),
       openUrlProvider.overrideWithValue((uri) async {
         openedUrls.add(uri);
         return true;
@@ -1010,6 +1015,87 @@ void main() {
       }
       expect(find.text('You can compare up to 3 homes.'), findsOneWidget);
       expect(find.text('Compare (3)'), findsOneWidget);
+    });
+  });
+
+  group('messages', () {
+    const buyer = AuthUser(uid: 'u1', email: 'buyer@test.com');
+
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+      view.physicalSize = const Size(1080, 2400);
+      view.devicePixelRatio = 2.7;
+      addTearDown(view.reset);
+    });
+
+    // The buyer opens the listing and taps Message.
+    Future<void> openChat(WidgetTester tester, {void Function()? seed}) async {
+      await startApp(tester, user: buyer, seed: () {
+        listings.listings['h1'] = makeListing('h1', 's1');
+        seed?.call();
+      });
+      GoRouter.of(tester.element(find.byType(NavigationBar))).push('/listing/h1');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Message');
+    }
+
+    testWidgets('Message opens one chat with the seller, even if tapped twice', (tester) async {
+      await openChat(tester);
+      expect(find.text('Sam Seller'), findsOneWidget);
+      expect(find.text('Say hi and ask about the home.'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Message');
+      expect(chats.threads.keys, ['h1_u1']);
+    });
+
+    testWidgets('sending a message shows it, and an empty one is not sent', (tester) async {
+      await openChat(tester);
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
+      expect(chats.messages['h1_u1'], isNull);
+
+      await tester.enterText(find.byType(TextField), 'Is it still for sale?');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
+      expect(find.text('Is it still for sale?'), findsOneWidget);
+      expect(chats.messages['h1_u1']!.single.senderId, 'u1');
+    });
+
+    testWidgets('if the seller blocked you, the message is not sent and the text stays', (tester) async {
+      await openChat(tester, seed: () => chats.blocked['s1'] = ['u1']);
+      await tester.enterText(find.byType(TextField), 'Hello?');
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
+      expect(find.text("You can't send messages to this person."), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Hello?'), findsOneWidget);
+    });
+
+    testWidgets('block asks first and then shows a banner', (tester) async {
+      await openChat(tester);
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Block');
+      expect(find.text('Block Sam Seller?'), findsOneWidget);
+      await tapText(tester, 'Block');
+      expect(chats.blocked['u1'], ['s1']);
+      expect(find.text("You blocked Sam Seller. They can't send you messages."), findsOneWidget);
+    });
+
+    testWidgets('the Messages tab lists chats with the other person', (tester) async {
+      await openChat(tester);
+      await tester.tap(find.byType(BackButton)); // chat
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton)); // listing
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Messages'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sam Seller'), findsOneWidget);
+      expect(find.text('You asked about Home h1'), findsOneWidget);
+
+      await tapText(tester, 'Sam Seller');
+      expect(find.text('Say hi and ask about the home.'), findsOneWidget);
     });
   });
 }

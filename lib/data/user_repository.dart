@@ -31,6 +31,11 @@ final userRepositoryProvider = Provider<UserRepository>(
   (ref) => FirebaseUserRepository(FirebaseFirestore.instance, FirebaseStorage.instance),
 );
 
+// Anyone's public profile (name and photo), for chats and listings.
+final userProfileProvider = StreamProvider.autoDispose.family<AppUser?, String>(
+  (ref, uid) => ref.watch(userRepositoryProvider).watchProfile(uid),
+);
+
 // Profile of whoever is logged in right now. Null while logged out or before setup.
 final currentProfileProvider = StreamProvider<AppUser?>((ref) {
   final auth = ref.watch(authRepositoryProvider);

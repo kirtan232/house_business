@@ -9,9 +9,9 @@ import '../../core/widgets/listing_image.dart';
 import '../../core/widgets/listing_map.dart';
 import '../../core/widgets/save_button.dart';
 import '../../data/auth_repository.dart';
+import '../../data/chat_repository.dart';
 import '../../data/listing_repository.dart';
 import '../../data/user_repository.dart';
-import '../../models/app_user.dart';
 import '../../models/listing.dart';
 import 'photo_viewer_screen.dart';
 
@@ -19,9 +19,6 @@ final listingProvider = StreamProvider.autoDispose.family<Listing?, String>(
   (ref, id) => ref.watch(listingRepositoryProvider).watchListing(id),
 );
 
-final sellerProvider = StreamProvider.autoDispose.family<AppUser?, String>(
-  (ref, uid) => ref.watch(userRepositoryProvider).watchProfile(uid),
-);
 
 // Screen 6. Photos, facts, map, and the seller, with Message and Book buttons at the bottom.
 // Similar homes and the Save heart get added in later steps.
@@ -245,7 +242,7 @@ class _SellerRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final seller = ref.watch(sellerProvider(sellerId)).value;
+    final seller = ref.watch(userProfileProvider(sellerId)).value;
     final photo = seller?.photoUrl;
     return ListTile(
       contentPadding: EdgeInsets.zero,
@@ -259,13 +256,27 @@ class _SellerRow extends ConsumerWidget {
   }
 }
 
-class _BottomButtons extends StatelessWidget {
+class _BottomButtons extends ConsumerWidget {
   const _BottomButtons({required this.listing, required this.isMine});
   final Listing listing;
   final bool isMine;
 
+  // Opens the chat for this home, making it the first time.
+  Future<void> _message(BuildContext context, WidgetRef ref) async {
+    final uid = ref.read(authRepositoryProvider).currentUser?.uid;
+    if (uid == null) return;
+    try {
+      final threadId = await ref.read(chatRepositoryProvider).openThread(listing, uid);
+      if (context.mounted) context.push('/chat/$threadId');
+    } on ChatFailure catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -280,8 +291,7 @@ class _BottomButtons extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      // Opened for real in the messaging step.
-                      onPressed: () => context.push('/chat/${listing.id}'),
+                      onPressed: () => _message(context, ref),
                       icon: const Icon(Icons.chat_bubble_outline),
                       label: const Text('Message'),
                     ),
