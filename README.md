@@ -50,6 +50,11 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * The Saved tab shows your saved homes, newest first. If a saved home gets sold or taken down it says so and you can remove it
 * Tick 2 or 3 saved homes and tap Compare to see them side by side: price, price per sq ft, sq ft, beds, baths, lot, year built, type, and city
 * In the compare table the best value in each row is green, like the lowest price or the most sq ft
+* Buyers tap Message on a home to chat with the seller. There is one chat per buyer per home (the ID is `{listingId}_{buyerId}`), so tapping it again opens the same chat
+* The chat shows your messages on the right and theirs on the left, with the time. The top bar shows who you are talking to and the home, and tapping it opens the listing
+* The Messages tab lists all your chats, newest first
+* You can block someone from the chat menu. The security rules stop a blocked person from sending, and they see "You can't send messages to this person"
+* If a message doesn't send, your text is put back in the box so you don't lose it
 * More features coming as I build them
 
 ## How to run
@@ -93,6 +98,16 @@ To run it on the real project:
 * To remove the sample homes: `npm run seed -- --reset --yes`
 * To try it on the emulator first: `npm run seed:emulator`
 
+## Cloud Functions
+
+These are in `functions/index.js` (JavaScript, region us-east1). They use the Admin SDK, so they can write things the app is not allowed to.
+
+* `bookViewing` - the app calls this to book a time. It runs in a transaction, so if two buyers tap the same time at once only one gets it and the other is told to pick another time. It also checks the home is published and that sellers can't book their own home
+* `onMessageCreated` - when a chat message is sent, it saves a short preview and the time on the chat so the Messages tab shows the newest chat on top
+* `onViewingUpdated` - when a viewing is cancelled or declined, it opens the time slot again so someone else can book it
+* Tests: `cd functions`, `npm install`, then `npm test`. This runs 6 tests on the emulators, including two buyers booking the same time at once
+* Deploy: `firebase deploy --only functions`
+
 ## Security rules
 
 All of these are in `firestore.rules` and `storage.rules`.
@@ -129,6 +144,7 @@ These are in `firestore.indexes.json`.
 * `lib/features/` - one folder per part of the app (auth, browse, listing, saved, messages, viewings, seller, profile)
 * `rules_test/` - security rules tests that run in the Firebase emulator
 * `seed/` - script that adds the 60 sample homes
+* `functions/` - Cloud Functions for booking and chat previews, with their tests
 * `docs/` - proposal and wireframes
 
 ## Known limitations

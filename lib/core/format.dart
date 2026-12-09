@@ -34,6 +34,12 @@ String formatListed(DateTime created, {DateTime? now}) {
 String? formatPricePerSqft(Listing l) =>
     l.sqft == null || l.sqft == 0 ? null : '${formatPrice((l.price / l.sqft!).round())}/sq ft';
 
+// Chat times: "3:15 PM" for today, "Dec 5" for older.
+String formatChatTime(DateTime time, {DateTime? now}) {
+  final today = DateUtils.dateOnly(now ?? DateTime.now());
+  return DateUtils.dateOnly(time) == today ? _time.format(time) : DateFormat('MMM d').format(time);
+}
+
 // "Sat, Dec 5 · 10:00 AM - 10:30 AM"
 String formatSlot(DateTime start, DateTime end) =>
     '${_day.format(start)} · ${_time.format(start)} - ${_time.format(end)}';
