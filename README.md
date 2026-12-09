@@ -61,7 +61,6 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * When a viewing is cancelled or declined, the `onViewingUpdated` function opens that time again for other buyers
 * Each listing shows 3 similar homes with a match % and how the price compares. See Similar Homes below
 * Crashes are sent to Firebase Crashlytics, both Flutter errors and errors nothing caught. In debug builds the Profile tab has a "Test crash" button to check it works
-* More features coming as I build them
 
 ## How to run
 
@@ -176,6 +175,21 @@ These are in `firestore.indexes.json`.
 * `functions/` - Cloud Functions for booking and chat previews, with their tests
 * `docs/` - proposal and wireframes
 
+## Tests
+
+There are 203 tests and they all pass.
+
+* 140 app tests (`flutter test`) - form checks, the listing model, search filters, Similar Homes scoring and precision@3, and widget tests for every screen using fake repositories
+* 57 security rules tests (`rules_test/`) - 51 for Firestore and 6 for Storage, on the emulator
+* 6 Cloud Functions tests (`functions/`) - booking, two buyers booking at once, chat preview, and freeing a time, on the emulator
+
 ## Known limitations
 
-* Coming soon
+* Android only. I did not set up or test iOS
+* No push notifications. You see new messages and viewing updates when you open the app
+* Search checks ZIP, beds, and type on the phone after Firestore filters by city and price. That is fine for a few hundred homes but would be slow with thousands
+* Similar Homes compares against up to 200 published homes on the phone, for the same reason
+* The Similar Homes ground truth is made by a simple rule, not by people. See Similar Homes above
+* The map needs a Google Maps API key in `android/local.properties`. Without it the map is blank, but Open in Google Maps still works
+* The sample homes and photos are made up for testing. The photos are free CC0 or public domain images
+* No unread message count, and no way to delete your account in the app

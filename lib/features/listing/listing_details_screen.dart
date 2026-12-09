@@ -23,7 +23,6 @@ final listingProvider = StreamProvider.autoDispose.family<Listing?, String>(
 
 
 // Screen 6. Photos, facts, map, and the seller, with Message and Book buttons at the bottom.
-// Similar homes and the Save heart get added in later steps.
 class ListingDetailsScreen extends ConsumerWidget {
   const ListingDetailsScreen({super.key, required this.listingId});
 
