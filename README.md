@@ -59,6 +59,7 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * The Viewings tab shows "Requests for your homes" for sellers and "Homes you're going to see" for everyone, upcoming first, then past
 * Sellers can confirm or decline a request, and cancel a confirmed one. Buyers can cancel. Cancel asks first
 * When a viewing is cancelled or declined, the `onViewingUpdated` function opens that time again for other buyers
+* Each listing shows 3 similar homes with a match % and how the price compares. See Similar Homes below
 * More features coming as I build them
 
 ## How to run
@@ -101,6 +102,29 @@ To run it on the real project:
 * If one of those emails already has a real account, the script leaves it alone and skips it
 * To remove the sample homes: `npm run seed -- --reset --yes`
 * To try it on the emulator first: `npm run seed:emulator`
+
+## Similar Homes
+
+Every listing shows the 3 most similar homes for sale and how its price compares, so buyers can tell if the price makes sense. The code is in `lib/core/similar_homes.dart` and it runs on the phone.
+
+* Each pair of homes gets a score from 0 to 100 made of 6 parts:
+* Location 30% - distance between the map spots (0 points at 10 km). With no map spot it uses same ZIP or same city
+* Price 25% - 0 points when the prices are 50% apart
+* Size 15% - sq ft, 0 points when 50% apart
+* Rooms 15% - difference in beds plus baths
+* Type 10% - same type is full points, house vs townhouse or condo vs apartment is half
+* Age 5% - year built, 0 points when 50 years apart
+* Missing sq ft or year built counts as half points, so homes with missing info still show up
+* The top 3 published homes are shown with their match %, and short reasons like "Same ZIP" or "Similar price"
+* Under them it says something like "Priced about 8% below similar homes (per sq ft)"
+
+How I tested it:
+
+* Ground truth: `seed/make_ground_truth.js` marks which sample homes a buyer would really compare (same city, same kind of home, price within 30%, beds within 1). It is separate code from the app's scoring and is saved in `seed/similar_ground_truth.json`
+* Precision@3: of the 3 homes shown, how many are in the ground truth. Tested on the 33 sample homes that have at least 3 real matches
+* Result: **86% precision@3**
+* A simple baseline (same city, closest price) gets 99% on this ground truth. That is because the ground truth rule is almost the same as the baseline, so this test favors it. The app's score also looks at distance, size, rooms, and age, which the ground truth rule doesn't. A fairer test would need a person to pick the similar homes by hand
+* Run it with `flutter test test/similar_homes_test.dart`
 
 ## Cloud Functions
 

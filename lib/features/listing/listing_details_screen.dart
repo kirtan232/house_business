@@ -15,6 +15,7 @@ import '../../data/user_repository.dart';
 import '../../models/listing.dart';
 import 'book_viewing_sheet.dart';
 import 'photo_viewer_screen.dart';
+import 'similar_homes_section.dart';
 
 final listingProvider = StreamProvider.autoDispose.family<Listing?, String>(
   (ref, id) => ref.watch(listingRepositoryProvider).watchListing(id),
@@ -127,6 +128,9 @@ class _Details extends ConsumerWidget {
                     label: const Text('Open in Google Maps'),
                   ),
                 ),
+                const Divider(height: 32),
+                _heading(context, 'Similar homes'),
+                SimilarHomesSection(listing: listing),
                 const Divider(height: 32),
                 _SellerRow(sellerId: listing.sellerId, isMine: isMine),
               ],

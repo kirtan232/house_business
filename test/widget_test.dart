@@ -877,6 +877,24 @@ void main() {
       expect(find.text('Message'), findsNothing);
     });
 
+    testWidgets('shows similar homes with a match score, not the home itself', (tester) async {
+      await startApp(tester, user: buyer, seed: () {
+        listings.listings['h1'] = home(location: spot);
+        listings.listings['h2'] = makeListing('h2', 's2', price: 310000);
+        listings.listings['h3'] = makeListing('h3', 's2', price: 900000, beds: 6);
+      });
+      GoRouter.of(tester.element(find.byType(NavigationBar))).push('/listing/h1');
+      await tester.pumpAndSettle();
+
+      expect(find.text('Similar homes'), findsOneWidget);
+      expect(find.textContaining('% match'), findsNWidgets(2));
+      expect(find.text('\$310,000'), findsOneWidget);
+      // The closer match comes first.
+      final first = tester.getTopLeft(find.text('\$310,000')).dx;
+      final second = tester.getTopLeft(find.text('\$900,000')).dx;
+      expect(first, lessThan(second));
+    });
+
     testWidgets('the page updates live when the seller changes the price', (tester) async {
       await openDetails(tester, buyer, home());
       await listings.updateListing(listings.listings['h1']!.copyWith(price: 275000));

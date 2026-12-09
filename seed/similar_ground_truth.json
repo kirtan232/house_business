@@ -1,0 +1,274 @@
+{
+  "seed-001": [
+    "seed-006",
+    "seed-021",
+    "seed-036",
+    "seed-046",
+    "seed-056"
+  ],
+  "seed-002": [],
+  "seed-003": [
+    "seed-043",
+    "seed-058"
+  ],
+  "seed-004": [
+    "seed-019",
+    "seed-059"
+  ],
+  "seed-005": [],
+  "seed-006": [
+    "seed-001",
+    "seed-036",
+    "seed-046"
+  ],
+  "seed-007": [],
+  "seed-009": [
+    "seed-024",
+    "seed-029",
+    "seed-039",
+    "seed-044",
+    "seed-049"
+  ],
+  "seed-010": [
+    "seed-050"
+  ],
+  "seed-011": [
+    "seed-026",
+    "seed-031"
+  ],
+  "seed-012": [
+    "seed-007"
+  ],
+  "seed-013": [
+    "seed-038",
+    "seed-053"
+  ],
+  "seed-015": [
+    "seed-010",
+    "seed-025",
+    "seed-040",
+    "seed-055",
+    "seed-060"
+  ],
+  "seed-016": [
+    "seed-006",
+    "seed-041",
+    "seed-051"
+  ],
+  "seed-017": [
+    "seed-032",
+    "seed-037",
+    "seed-047",
+    "seed-052",
+    "seed-057"
+  ],
+  "seed-018": [],
+  "seed-019": [
+    "seed-004",
+    "seed-009",
+    "seed-039",
+    "seed-044",
+    "seed-049",
+    "seed-059"
+  ],
+  "seed-020": [
+    "seed-015",
+    "seed-025",
+    "seed-030",
+    "seed-040",
+    "seed-045",
+    "seed-055",
+    "seed-060"
+  ],
+  "seed-021": [
+    "seed-001",
+    "seed-036",
+    "seed-056"
+  ],
+  "seed-022": [
+    "seed-017",
+    "seed-037",
+    "seed-042",
+    "seed-057"
+  ],
+  "seed-023": [],
+  "seed-024": [
+    "seed-009",
+    "seed-029",
+    "seed-039",
+    "seed-049"
+  ],
+  "seed-025": [
+    "seed-010",
+    "seed-015",
+    "seed-040",
+    "seed-055",
+    "seed-060"
+  ],
+  "seed-026": [
+    "seed-011",
+    "seed-031"
+  ],
+  "seed-027": [
+    "seed-032",
+    "seed-047",
+    "seed-052"
+  ],
+  "seed-029": [
+    "seed-009",
+    "seed-024",
+    "seed-039",
+    "seed-044",
+    "seed-049"
+  ],
+  "seed-030": [
+    "seed-020",
+    "seed-040",
+    "seed-045",
+    "seed-060"
+  ],
+  "seed-031": [
+    "seed-026"
+  ],
+  "seed-032": [
+    "seed-017",
+    "seed-027",
+    "seed-037",
+    "seed-047",
+    "seed-052"
+  ],
+  "seed-033": [],
+  "seed-035": [],
+  "seed-036": [
+    "seed-001",
+    "seed-006",
+    "seed-021",
+    "seed-046",
+    "seed-056"
+  ],
+  "seed-037": [
+    "seed-017",
+    "seed-032",
+    "seed-047",
+    "seed-052",
+    "seed-057"
+  ],
+  "seed-038": [
+    "seed-013",
+    "seed-043",
+    "seed-053"
+  ],
+  "seed-039": [
+    "seed-009",
+    "seed-024",
+    "seed-029",
+    "seed-044",
+    "seed-049"
+  ],
+  "seed-040": [
+    "seed-015",
+    "seed-020",
+    "seed-025",
+    "seed-030",
+    "seed-055",
+    "seed-060"
+  ],
+  "seed-041": [
+    "seed-016",
+    "seed-051"
+  ],
+  "seed-042": [
+    "seed-022",
+    "seed-057"
+  ],
+  "seed-043": [
+    "seed-038",
+    "seed-058"
+  ],
+  "seed-044": [
+    "seed-009",
+    "seed-019",
+    "seed-024",
+    "seed-029",
+    "seed-039",
+    "seed-049",
+    "seed-059"
+  ],
+  "seed-045": [
+    "seed-020",
+    "seed-030",
+    "seed-040"
+  ],
+  "seed-046": [
+    "seed-001",
+    "seed-006",
+    "seed-021",
+    "seed-036",
+    "seed-056"
+  ],
+  "seed-047": [
+    "seed-017",
+    "seed-027",
+    "seed-032",
+    "seed-037",
+    "seed-052"
+  ],
+  "seed-049": [
+    "seed-009",
+    "seed-024",
+    "seed-029",
+    "seed-039",
+    "seed-044"
+  ],
+  "seed-050": [
+    "seed-010"
+  ],
+  "seed-051": [
+    "seed-016",
+    "seed-041"
+  ],
+  "seed-052": [
+    "seed-027",
+    "seed-032",
+    "seed-037",
+    "seed-047"
+  ],
+  "seed-053": [
+    "seed-013",
+    "seed-038"
+  ],
+  "seed-055": [
+    "seed-015",
+    "seed-025",
+    "seed-040",
+    "seed-060"
+  ],
+  "seed-056": [
+    "seed-001",
+    "seed-021",
+    "seed-036"
+  ],
+  "seed-057": [
+    "seed-017",
+    "seed-022",
+    "seed-037"
+  ],
+  "seed-058": [
+    "seed-003",
+    "seed-038",
+    "seed-043"
+  ],
+  "seed-059": [
+    "seed-004",
+    "seed-019",
+    "seed-044",
+    "seed-049"
+  ],
+  "seed-060": [
+    "seed-015",
+    "seed-020",
+    "seed-025",
+    "seed-040",
+    "seed-055"
+  ]
+}
