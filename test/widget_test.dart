@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:house_business/core/widgets/listing_image.dart';
 import 'package:house_business/data/auth_repository.dart';
 import 'package:house_business/data/geocoder.dart';
 import 'package:house_business/data/listing_repository.dart';
@@ -28,13 +29,16 @@ late FakePhotoRepository photos;
 late FakeSlotRepository slots;
 
 Listing makeListing(String id, String sellerId,
-        {ListingStatus status = ListingStatus.published, String? title, List<String> photos = const ['https://p/1.jpg']}) =>
+        {ListingStatus status = ListingStatus.published,
+        String? title,
+        int price = 300000,
+        List<String> photos = const ['https://p/1.jpg']}) =>
     Listing(
       id: id,
       sellerId: sellerId,
       status: status,
       title: title ?? 'Home $id',
-      price: 300000,
+      price: price,
       type: HomeType.house,
       beds: 3,
       baths: 2,
@@ -86,10 +90,13 @@ Future<void> logIn(WidgetTester tester) async {
   await tapText(tester, 'Log in');
 }
 
-const browseText = 'Listings feed goes here';
+const browseText = 'Homes for sale';
 const setupTitle = 'Set up your profile';
 
 void main() {
+  // The photo cache needs the phone's file system, which tests don't have.
+  setUpAll(() => ListingImage.useSimpleImageForTests = true);
+
   group('login', () {
     testWidgets('signed out user lands on login', (tester) async {
       await startApp(tester);
@@ -647,6 +654,97 @@ void main() {
       await tapText(tester, 'Manage viewing times');
       expect(find.text('Viewing times'), findsWidgets);
       expect(find.text('Add time'), findsOneWidget);
+    });
+  });
+
+  group('browse feed', () {
+    const buyer = AuthUser(uid: 'u1', email: 'buyer@test.com');
+
+    // A normal phone screen (about 400 x 890), so cards are the size they are on a real phone.
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+      view.physicalSize = const Size(1080, 2400);
+      view.devicePixelRatio = 2.7;
+      addTearDown(view.reset);
+    });
+
+    // Prices go 100,001, 100,002, ... so each card can be found by its price.
+    void seedHomes(int count) {
+      for (var i = 1; i <= count; i++) {
+        listings.listings['h$i'] = makeListing('h$i', 's1', price: 100000 + i);
+      }
+    }
+
+    String priceOf(int i) => '\$${100 + (i ~/ 1000)},${(i % 1000).toString().padLeft(3, '0')}';
+
+    testWidgets('shows published homes as cards, not drafts', (tester) async {
+      await startApp(tester, user: buyer, seed: () {
+        seedHomes(2);
+        listings.listings['d1'] = makeListing('d1', 's1', status: ListingStatus.draft, price: 999000);
+      });
+      expect(find.text(priceOf(1)), findsOneWidget);
+      expect(find.text(priceOf(2)), findsOneWidget);
+      expect(find.text('3 bd · 2 ba'), findsNWidgets(2));
+      expect(find.text('\$999,000'), findsNothing);
+    });
+
+    testWidgets('loads 10 at a time as you scroll, then says that is all', (tester) async {
+      await startApp(tester, user: buyer, seed: () => seedHomes(25));
+      expect(listings.feedCalls, 1);
+
+      await tester.scrollUntilVisible(find.textContaining("That's all 25 homes"), 600,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
+      expect(listings.feedCalls, 3); // 10 + 10 + 5
+      expect(find.text(priceOf(25)), findsOneWidget);
+    });
+
+    testWidgets('tapping a card opens that listing', (tester) async {
+      await startApp(tester, user: buyer, seed: () => seedHomes(1));
+      await tapText(tester, priceOf(1));
+      expect(find.text('Details for listing h1'), findsOneWidget);
+    });
+
+    testWidgets('no homes yet shows a message', (tester) async {
+      await startApp(tester, user: buyer);
+      expect(find.textContaining('No homes for sale yet'), findsOneWidget);
+    });
+
+    testWidgets('a failed first load shows the error and Try again works', (tester) async {
+      await startApp(tester, user: buyer, seed: () {
+        seedHomes(1);
+        listings.failFeedOnCall = 1;
+      });
+      expect(find.textContaining("Can't reach the server"), findsOneWidget);
+
+      await tapText(tester, 'Try again');
+      expect(find.text(priceOf(1)), findsOneWidget);
+    });
+
+    testWidgets('if a later page fails, the homes shown stay and Try again carries on', (tester) async {
+      await startApp(tester, user: buyer, seed: () {
+        seedHomes(15);
+        listings.failFeedOnCall = 2; // the second page
+      });
+      final list = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(find.text('Try again'), 600, scrollable: list);
+      await tester.pumpAndSettle();
+      expect(find.textContaining("Can't reach the server"), findsOneWidget);
+      expect(find.text(priceOf(10)), findsOneWidget); // first page still there
+
+      await tapText(tester, 'Try again');
+      await tester.scrollUntilVisible(find.textContaining("That's all 15 homes"), 600, scrollable: list);
+      expect(find.text(priceOf(15)), findsOneWidget);
+    });
+
+    testWidgets('pull down to refresh shows a new listing', (tester) async {
+      await startApp(tester, user: buyer, seed: () => seedHomes(1));
+      listings.listings['h2'] = makeListing('h2', 's1', price: 100002);
+      expect(find.text(priceOf(2)), findsNothing);
+
+      await tester.fling(find.text(priceOf(1)), const Offset(0, 400), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text(priceOf(2)), findsOneWidget);
     });
   });
 }

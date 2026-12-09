@@ -31,6 +31,11 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * Sellers add viewing times by picking a day, a start time, and 30 min, 45 min, or 1 hour
 * A new time must be at least 30 minutes away, within 90 days, and can't overlap another time
 * Open times can be removed. Booked times can't, so a buyer's viewing doesn't disappear
+* Browse shows published homes as photo cards, newest first, with price, beds, baths, sq ft, and address
+* Cards show the home type, a "New" badge for the last 7 days, and how many photos there are
+* The feed loads 10 homes at a time and gets the next 10 before you reach the bottom
+* Pull down to refresh. If loading fails, the homes already shown stay and there is a Try again button
+* Photos are saved on the phone after the first load, so scrolling back and opening the app offline is fast
 * More features coming as I build them
 
 ## How to run

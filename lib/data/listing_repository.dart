@@ -14,7 +14,18 @@ class ListingFailure implements Exception {
   String toString() => message;
 }
 
+// One page of the browse feed. Pass cursor back in to get the next page.
+class FeedPage {
+  const FeedPage(this.listings, this.cursor, {required this.hasMore});
+  final List<Listing> listings;
+  final Object? cursor; // where the next page starts, the screen doesn't look inside it
+  final bool hasMore;
+}
+
 abstract class ListingRepository {
+  // Published listings, newest first, a page at a time.
+  Future<FeedPage> fetchFeed({Object? after, int limit = 10});
+
   // A new ID before saving, so photos can be uploaded to the right folder first.
   String newListingId();
 
@@ -55,6 +66,30 @@ class FirebaseListingRepository implements ListingRepository {
       // The rules hide drafts from everyone but the owner, and a missing listing looks the same.
       if (e.code == 'permission-denied') return null;
       throw ListingFailure(_friendly(e));
+    }
+  }
+
+  @override
+  Future<FeedPage> fetchFeed({Object? after, int limit = 10}) async {
+    // Uses the (status, createdAt desc) index. The rules need the status filter,
+    // because buyers are only allowed to read published listings.
+    var query = _listings
+        .where('status', isEqualTo: 'published')
+        .orderBy('createdAt', descending: true)
+        .limit(limit);
+    if (after is DocumentSnapshot) query = query.startAfterDocument(after);
+    try {
+      final snap = await query.get();
+      return FeedPage(
+        snap.docs.map((d) => Listing.fromMap(d.id, d.data())).nonNulls.toList(),
+        snap.docs.isEmpty ? after : snap.docs.last,
+        hasMore: snap.docs.length == limit,
+      );
+    } on FirebaseException catch (e) {
+      debugPrint('[listings] feed failed: ${e.code}');
+      throw ListingFailure(e.code == 'unavailable'
+          ? "Can't reach the server. Check your internet connection."
+          : 'Could not load homes (${e.code}). Pull down to try again.');
     }
   }
 

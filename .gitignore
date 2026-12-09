@@ -58,6 +58,12 @@ node_modules/
 *.jks
 key.properties
 
+# Admin key for the seed script. Never commit this.
+seed/service-account.json
+*service-account*.json
+# Downloaded by seed/fetch_photos.js. CREDITS.md stays in git.
+seed/photos/**/*.jpg
+
 # Firebase emulator data and logs
 firebase-debug.log
 firestore-debug.log

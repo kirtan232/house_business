@@ -19,6 +19,24 @@ class FakeListingRepository implements ListingRepository {
   List<Listing> _mine(String sellerId) =>
       listings.values.where((l) => l.sellerId == sellerId).toList().reversed.toList();
 
+  int feedCalls = 0;
+  int? failFeedOnCall; // this call number (1 = first page) throws once
+
+  // Published homes in the order the test added them (treated as newest first).
+  // The cursor is just how many have been handed out.
+  @override
+  Future<FeedPage> fetchFeed({Object? after, int limit = 10}) async {
+    feedCalls++;
+    if (failFeedOnCall == feedCalls) {
+      failFeedOnCall = null;
+      throw _offlineError;
+    }
+    final published = listings.values.where((l) => l.isPublished).toList();
+    final start = after as int? ?? 0;
+    final page = published.skip(start).take(limit).toList();
+    return FeedPage(page, start + page.length, hasMore: start + page.length < published.length);
+  }
+
   @override
   String newListingId() => 'new${_nextId++}';
 
