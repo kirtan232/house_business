@@ -127,7 +127,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/chat/:threadId',
         builder: (_, state) => ChatScreen(threadId: state.pathParameters['threadId']!),
       ),
-      GoRoute(path: '/compare', builder: (_, _) => const CompareScreen()),
+      // /compare?ids=a,b,c
+      GoRoute(
+        path: '/compare',
+        builder: (_, state) => CompareScreen(
+          ids: (state.uri.queryParameters['ids'] ?? '').split(',').where((id) => id.isNotEmpty).toList(),
+        ),
+      ),
       GoRoute(path: '/listing-form', builder: (_, _) => const ListingFormScreen()),
       GoRoute(
         path: '/listing-form/:id',

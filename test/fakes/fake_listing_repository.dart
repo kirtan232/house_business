@@ -51,7 +51,7 @@ class FakeListingRepository implements ListingRepository {
   String newListingId() => 'new${_nextId++}';
 
   @override
-  Future<Listing?> getListing(String id) async => listings[id];
+  Future<Listing?> getListing(String id) async => _visible(id);
 
   // Like the rules: other people's drafts, sold, and archived homes come back as null.
   String? viewerId;

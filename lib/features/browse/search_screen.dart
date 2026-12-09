@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
 import '../../core/widgets/listing_card.dart';
+import '../../core/widgets/save_button.dart';
 import '../../data/listing_repository.dart';
 import '../../models/listing.dart';
 import '../../models/search_filters.dart';
@@ -181,7 +182,11 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       for (final l in results)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: ListingCard(listing: l, onTap: () => context.push('/listing/${l.id}')),
+          child: ListingCard(
+            listing: l,
+            onTap: () => context.push('/listing/${l.id}'),
+            trailing: SaveButton(listingId: l.id!),
+          ),
         ),
     ];
   }
