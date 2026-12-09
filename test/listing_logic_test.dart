@@ -5,7 +5,9 @@ import 'package:house_business/core/geohash.dart';
 import 'package:house_business/core/maps.dart';
 import 'package:house_business/core/validators.dart';
 import 'package:house_business/models/listing.dart';
+import 'package:house_business/features/viewings/viewings_screen.dart';
 import 'package:house_business/models/search_filters.dart';
+import 'package:house_business/models/viewing.dart';
 import 'package:house_business/models/viewing_slot.dart';
 
 const sample = Listing(
@@ -131,6 +133,16 @@ void main() {
       expect(const SearchFilters(zip: '30303').matches(sample), isTrue);
     });
     test('cityCase fixes the capitals', () => expect(cityCase('  new  york '), 'New York'));
+  });
+
+  test('viewings: upcoming soonest first, then past ones', () {
+    Viewing v(String id, int daysFromNow) {
+      final start = DateTime.now().add(Duration(days: daysFromNow));
+      return Viewing(id: id, listingId: 'l', listingTitle: 't', buyerId: 'b', sellerId: 's',
+          start: start, end: start.add(const Duration(minutes: 30)), status: ViewingStatus.requested);
+    }
+    final sorted = sortViewings([v('past', -2), v('later', 5), v('soon', 1), v('older', -9)]);
+    expect(sorted.map((x) => x.id), ['soon', 'later', 'past', 'older']);
   });
 
   group('googleMapsUrl', () {

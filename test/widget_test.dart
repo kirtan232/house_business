@@ -14,9 +14,11 @@ import 'package:house_business/data/photo_repository.dart';
 import 'package:house_business/data/saved_repository.dart';
 import 'package:house_business/data/slot_repository.dart';
 import 'package:house_business/data/user_repository.dart';
+import 'package:house_business/data/viewing_repository.dart';
 import 'package:house_business/main.dart';
 import 'package:house_business/models/app_user.dart';
 import 'package:house_business/models/listing.dart';
+import 'package:house_business/models/viewing.dart';
 import 'package:house_business/models/viewing_slot.dart';
 
 import 'fakes/fake_auth_repository.dart';
@@ -25,6 +27,7 @@ import 'fakes/fake_listing_repository.dart';
 import 'fakes/fake_photo_repository.dart';
 import 'fakes/fake_saved_repository.dart';
 import 'fakes/fake_user_repository.dart';
+import 'fakes/fake_viewing_repository.dart';
 
 late FakeAuthRepository auth;
 late FakeUserRepository users;
@@ -35,6 +38,7 @@ late FakePhotoRepository photos;
 late FakeSlotRepository slots;
 late FakeSavedRepository saved;
 late FakeChatRepository chats;
+late FakeViewingRepository viewings;
 late List<Uri> openedUrls; // links the app tried to open
 
 Listing makeListing(String id, String sellerId,
@@ -73,6 +77,7 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
   slots = FakeSlotRepository();
   saved = FakeSavedRepository();
   chats = FakeChatRepository();
+  viewings = FakeViewingRepository();
   openedUrls = [];
   listings.viewerId = user?.uid;
   seed?.call();
@@ -87,6 +92,7 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
       slotRepositoryProvider.overrideWithValue(slots),
       savedRepositoryProvider.overrideWithValue(saved),
       chatRepositoryProvider.overrideWithValue(chats),
+      viewingRepositoryProvider.overrideWithValue(viewings),
       openUrlProvider.overrideWithValue((uri) async {
         openedUrls.add(uri);
         return true;
@@ -1096,6 +1102,98 @@ void main() {
 
       await tapText(tester, 'Sam Seller');
       expect(find.text('Say hi and ask about the home.'), findsOneWidget);
+    });
+  });
+
+  group('viewings', () {
+    const buyer = AuthUser(uid: 'u1', email: 'buyer@test.com');
+    const seller = AuthUser(uid: 's1', email: 's1@test.com');
+    final tomorrow = DateUtils.dateOnly(DateTime.now()).add(const Duration(days: 1));
+    DateTime at(int hour) => tomorrow.add(Duration(hours: hour));
+
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+      view.physicalSize = const Size(1080, 2400);
+      view.devicePixelRatio = 2.7;
+      addTearDown(view.reset);
+    });
+
+    Viewing viewing(ViewingStatus status) => Viewing(
+          id: 'v1',
+          listingId: 'h1',
+          listingTitle: 'Home h1',
+          buyerId: 'u1',
+          sellerId: 's1',
+          start: at(10),
+          end: at(10).add(const Duration(minutes: 30)),
+          status: status,
+        );
+
+    Future<void> openBooking(WidgetTester tester, {void Function()? seed}) async {
+      await startApp(tester, user: buyer, seed: () {
+        listings.listings['h1'] = makeListing('h1', 's1');
+        seed?.call();
+      });
+      GoRouter.of(tester.element(find.byType(NavigationBar))).push('/listing/h1');
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Book a viewing');
+    }
+
+    testWidgets('Book a viewing lists open times only, and booking one says it worked', (tester) async {
+      await openBooking(tester, seed: () => slots.slots['h1'] = [
+            ViewingSlot(id: 'open', start: at(9), end: at(9).add(const Duration(minutes: 30))),
+            ViewingSlot(id: 'taken', start: at(11), end: at(11).add(const Duration(minutes: 30)), booked: true),
+          ]);
+      final timeRows = find.widgetWithIcon(ListTile, Icons.event_available);
+      expect(timeRows, findsOneWidget); // the booked time isn't offered
+
+      await tester.tap(timeRows);
+      await tester.pumpAndSettle();
+      expect(viewings.booked, [('h1', 'open')]);
+      expect(find.textContaining('Viewing requested for'), findsOneWidget);
+    });
+
+    testWidgets('no open times tells you to message the seller', (tester) async {
+      await openBooking(tester);
+      expect(find.textContaining('No open times right now'), findsOneWidget);
+    });
+
+    testWidgets("if someone else just got the time, the function's message shows", (tester) async {
+      await openBooking(tester, seed: () {
+        slots.slots['h1'] = [ViewingSlot(id: 'open', start: at(9), end: at(9).add(const Duration(minutes: 30)))];
+        viewings.failBooking = 'Someone just booked that time. Please pick another one.';
+      });
+      await tester.tap(find.widgetWithIcon(ListTile, Icons.event_available));
+      await tester.pumpAndSettle();
+      expect(find.text('Someone just booked that time. Please pick another one.'), findsOneWidget);
+    });
+
+    testWidgets('the seller confirms a request', (tester) async {
+      await startApp(tester, user: seller, seed: () => viewings.viewings.add(viewing(ViewingStatus.requested)));
+      await tester.tap(find.text('Viewings'));
+      await tester.pumpAndSettle();
+      expect(find.text('Requests for your homes'), findsOneWidget);
+      expect(find.text('Waiting for seller'), findsOneWidget);
+
+      await tapText(tester, 'Confirm');
+      expect(viewings.viewings.single.status, ViewingStatus.confirmed);
+      expect(find.text('Confirmed'), findsOneWidget);
+    });
+
+    testWidgets('the buyer can cancel, and it asks first', (tester) async {
+      await startApp(tester, user: buyer, seed: () => viewings.viewings.add(viewing(ViewingStatus.confirmed)));
+      await tester.tap(find.text('Viewings'));
+      await tester.pumpAndSettle();
+      expect(find.text("Homes you're going to see"), findsOneWidget);
+      expect(find.text('Confirm'), findsNothing); // only sellers confirm
+
+      await tapText(tester, 'Cancel');
+      await tapText(tester, 'Keep it');
+      expect(viewings.viewings.single.status, ViewingStatus.confirmed);
+
+      await tapText(tester, 'Cancel');
+      await tapText(tester, 'Cancel viewing');
+      expect(viewings.viewings.single.status, ViewingStatus.cancelled);
     });
   });
 }
