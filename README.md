@@ -55,6 +55,10 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * The Messages tab lists all your chats, newest first
 * You can block someone from the chat menu. The security rules stop a blocked person from sending, and they see "You can't send messages to this person"
 * If a message doesn't send, your text is put back in the box so you don't lose it
+* Book a viewing on a listing shows the seller's open times. Tapping one calls the `bookViewing` Cloud Function. If someone else just took that time, the app shows "Someone just booked that time"
+* The Viewings tab shows "Requests for your homes" for sellers and "Homes you're going to see" for everyone, upcoming first, then past
+* Sellers can confirm or decline a request, and cancel a confirmed one. Buyers can cancel. Cancel asks first
+* When a viewing is cancelled or declined, the `onViewingUpdated` function opens that time again for other buyers
 * More features coming as I build them
 
 ## How to run

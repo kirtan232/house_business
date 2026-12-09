@@ -13,6 +13,7 @@ import '../../data/chat_repository.dart';
 import '../../data/listing_repository.dart';
 import '../../data/user_repository.dart';
 import '../../models/listing.dart';
+import 'book_viewing_sheet.dart';
 import 'photo_viewer_screen.dart';
 
 final listingProvider = StreamProvider.autoDispose.family<Listing?, String>(
@@ -299,9 +300,9 @@ class _BottomButtons extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton.icon(
-                      // Booking is built with the Cloud Function in a later step.
-                      onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Booking a viewing is coming in the next update.')),
+                      onPressed: () => showModalBottomSheet(
+                        context: context,
+                        builder: (_) => BookViewingSheet(listing: listing),
                       ),
                       icon: const Icon(Icons.event_available),
                       label: const Text('Book a viewing'),
