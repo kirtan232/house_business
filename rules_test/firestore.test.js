@@ -7,7 +7,7 @@ const {
   assertFails,
 } = require('@firebase/rules-unit-testing');
 const {
-  doc, getDoc, setDoc, updateDoc, deleteDoc, getDocs, collection, query, where,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, getDocs, collection, query, where, orderBy,
   serverTimestamp, Timestamp, setLogLevel,
 } = require('firebase/firestore');
 
@@ -190,6 +190,15 @@ describe('listings', () => {
     await assertFails(getDocs(listings));
   });
 
+  // The exact queries My listings and the booking sheet run.
+  it('My listings and open viewing times queries work', async () => {
+    await assertSucceeds(getDocs(query(collection(db(SELLER), 'listings'),
+      where('sellerId', '==', SELLER), orderBy('updatedAt', 'desc'))));
+    await assertSucceeds(getDocs(query(collection(db(BUYER), 'listings', 'pub', 'slots'),
+      where('start', '>=', Timestamp.now()), orderBy('start'))));
+    await assertSucceeds(getDocs(query(collection(db(BUYER), 'users', BUYER, 'saved'), orderBy('savedAt', 'desc'))));
+  });
+
   it('owner can edit and archive a listing', async () => {
     await assertSucceeds(updateDoc(doc(db(SELLER), 'listings', 'pub'),
       { price: 240000, updatedAt: serverTimestamp() }));
@@ -277,6 +286,14 @@ describe('viewings', () => {
       listingId: 'pub', slotId: 'x', buyerId: BUYER, sellerId: SELLER,
       status: 'requested', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     }));
+  });
+
+  // These are the exact queries the Viewings tab runs.
+  it('buyer and seller can list their viewings', async () => {
+    const viewings = (uid) => collection(db(uid), 'viewings');
+    await assertSucceeds(getDocs(query(viewings(BUYER), where('buyerId', '==', BUYER), orderBy('createdAt', 'desc'))));
+    await assertSucceeds(getDocs(query(viewings(SELLER), where('sellerId', '==', SELLER), orderBy('createdAt', 'desc'))));
+    await assertFails(getDocs(query(viewings(SELLER2), where('buyerId', '==', BUYER))));
   });
 
   it('only the buyer and seller can see it', async () => {
@@ -378,6 +395,14 @@ describe('chat', () => {
     await seedThread();
     await assertSucceeds(updateDoc(doc(db(BUYER), 'threads', threadId), { [`lastReadAt.${BUYER}`]: serverTimestamp() }));
     await assertFails(updateDoc(doc(db(BUYER), 'threads', threadId), { [`lastReadAt.${SELLER}`]: serverTimestamp() }));
+  });
+
+  // The exact list queries the Messages tab and the chat screen run.
+  it('inbox and chat message queries work for people in the chat', async () => {
+    await seedThread();
+    await assertSucceeds(getDocs(query(collection(db(BUYER), 'threads'),
+      where('participants', 'array-contains', BUYER), orderBy('lastMessageAt', 'desc'))));
+    await assertSucceeds(getDocs(query(collection(db(SELLER), 'threads', threadId, 'messages'), orderBy('createdAt'))));
   });
 
   it('cannot fake the last message preview', async () => {

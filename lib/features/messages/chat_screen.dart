@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/format.dart';
+import '../../core/settings.dart';
 import '../../core/widgets/centered_message.dart';
 import '../../data/auth_repository.dart';
 import '../../data/chat_repository.dart';
@@ -43,6 +44,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final text = _text.text.trim();
     if (text.isEmpty) return;
     _text.clear();
+    playTapSound(ref);
     try {
       await ref.read(chatRepositoryProvider).send(widget.threadId, myUid, text);
     } on ChatFailure catch (e) {

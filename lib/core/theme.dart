@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
-// One place for the app look. Remote Config will switch to the holiday theme later.
+// One place for the app look, in light and dark.
 class AppTheme {
   static const Color brand = Color(0xFF00796B);
 
-  static ThemeData light() {
-    final scheme = ColorScheme.fromSeed(seedColor: brand);
+  static ThemeData light() => _build(Brightness.light);
+  static ThemeData dark() => _build(Brightness.dark);
+
+  static ThemeData _build(Brightness brightness) {
+    final scheme = ColorScheme.fromSeed(seedColor: brand, brightness: brightness);
     return ThemeData(
       colorScheme: scheme,
       appBarTheme: AppBarTheme(

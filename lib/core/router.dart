@@ -18,6 +18,7 @@ import '../features/messages/chat_screen.dart';
 import '../features/messages/inbox_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/profile/profile_setup_screen.dart';
+import '../features/profile/settings_screen.dart';
 import '../features/saved/compare_screen.dart';
 import '../features/saved/saved_screen.dart';
 import '../features/seller/listing_form_screen.dart';
@@ -172,6 +173,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               builder: (_, _) => const ProfileScreen(),
               routes: [
                 GoRoute(path: 'my-listings', builder: (_, _) => const MyListingsScreen()),
+                GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
               ],
             ),
           ]),

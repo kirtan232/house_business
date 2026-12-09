@@ -60,6 +60,7 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * Sellers can confirm or decline a request, and cancel a confirmed one. Buyers can cancel. Cancel asks first
 * When a viewing is cancelled or declined, the `onViewingUpdated` function opens that time again for other buyers
 * Each listing shows 3 similar homes with a match % and how the price compares. See Similar Homes below
+* Settings (the gear on the Profile tab): Light, Dark, or System mode, Large text, and Sounds on or off. They are saved on the phone so they stay after closing the app
 * Crashes are sent to Firebase Crashlytics, both Flutter errors and errors nothing caught. In debug builds the Profile tab has a "Test crash" button to check it works
 
 ## How to run
@@ -149,7 +150,7 @@ All of these are in `firestore.rules` and `storage.rules`.
 * Viewings can only be booked by a Cloud Function, so two people can't grab the same time slot
 * A buyer can cancel a viewing. A seller can confirm, decline, or cancel. Nothing else can change
 * Photos must be images under 5 MB, and only the owner can upload them
-* There are 57 tests for these rules in `rules_test/`. One checks that all 60 sample homes would pass the listing rules. They check that the allowed things work and the blocked things really get blocked, like a buyer making a listing, someone outside a chat reading it, or a buyer booking a slot directly
+* There are 60 tests for these rules in `rules_test/`. One checks that all 60 sample homes would pass the listing rules. They check that the allowed things work and the blocked things really get blocked, like a buyer making a listing, someone outside a chat reading it, or a buyer booking a slot directly
 
 ## Firestore indexes
 
@@ -177,10 +178,10 @@ These are in `firestore.indexes.json`.
 
 ## Tests
 
-There are 203 tests and they all pass.
+There are 209 tests and they all pass.
 
-* 140 app tests (`flutter test`) - form checks, the listing model, search filters, Similar Homes scoring and precision@3, and widget tests for every screen using fake repositories
-* 57 security rules tests (`rules_test/`) - 51 for Firestore and 6 for Storage, on the emulator
+* 143 app tests (`flutter test`) - form checks, the listing model, search filters, Similar Homes scoring and precision@3, and widget tests for every screen using fake repositories
+* 60 security rules tests (`rules_test/`) - 54 for Firestore and 6 for Storage, on the emulator. They include the exact list queries each screen runs
 * 6 Cloud Functions tests (`functions/`) - booking, two buyers booking at once, chat preview, and freeing a time, on the emulator
 
 ## Known limitations
