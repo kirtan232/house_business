@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/listing_card.dart';
+import '../../core/widgets/save_button.dart';
 import 'browse_feed.dart';
 
 // Screen 4. Feed of published listings, newest first. Loads more as you scroll.
@@ -93,6 +94,7 @@ class _BrowseScreenState extends ConsumerState<BrowseScreen> {
           return ListingCard(
             listing: listing,
             onTap: () => context.push('/listing/${listing.id}'),
+            trailing: SaveButton(listingId: listing.id!),
           );
         }
         return _Footer(feed: feed, onRetry: notifier.retry, onLoadMore: notifier.loadMore);

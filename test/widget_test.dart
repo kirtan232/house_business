@@ -10,6 +10,7 @@ import 'package:house_business/data/auth_repository.dart';
 import 'package:house_business/data/geocoder.dart';
 import 'package:house_business/data/listing_repository.dart';
 import 'package:house_business/data/photo_repository.dart';
+import 'package:house_business/data/saved_repository.dart';
 import 'package:house_business/data/slot_repository.dart';
 import 'package:house_business/data/user_repository.dart';
 import 'package:house_business/main.dart';
@@ -20,6 +21,7 @@ import 'package:house_business/models/viewing_slot.dart';
 import 'fakes/fake_auth_repository.dart';
 import 'fakes/fake_listing_repository.dart';
 import 'fakes/fake_photo_repository.dart';
+import 'fakes/fake_saved_repository.dart';
 import 'fakes/fake_user_repository.dart';
 
 late FakeAuthRepository auth;
@@ -29,6 +31,7 @@ late FakeGeocoder geocoder;
 late FakePhotoPicker picker;
 late FakePhotoRepository photos;
 late FakeSlotRepository slots;
+late FakeSavedRepository saved;
 late List<Uri> openedUrls; // links the app tried to open
 
 Listing makeListing(String id, String sellerId,
@@ -65,6 +68,7 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
   picker = FakePhotoPicker();
   photos = FakePhotoRepository();
   slots = FakeSlotRepository();
+  saved = FakeSavedRepository();
   openedUrls = [];
   listings.viewerId = user?.uid;
   seed?.call();
@@ -77,6 +81,7 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
       photoPickerProvider.overrideWithValue(picker),
       photoRepositoryProvider.overrideWithValue(photos),
       slotRepositoryProvider.overrideWithValue(slots),
+      savedRepositoryProvider.overrideWithValue(saved),
       openUrlProvider.overrideWithValue((uri) async {
         openedUrls.add(uri);
         return true;
@@ -929,6 +934,82 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, 'Search'));
       await tester.pumpAndSettle();
       expect(find.textContaining("Search didn't work"), findsOneWidget);
+    });
+  });
+
+  group('saved and compare', () {
+    const buyer = AuthUser(uid: 'u1', email: 'buyer@test.com');
+
+    setUp(() {
+      final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+      view.physicalSize = const Size(1080, 6000);
+      view.devicePixelRatio = 2.7;
+      addTearDown(view.reset);
+    });
+
+    Future<void> openSaved(WidgetTester tester, {List<String> savedIds = const []}) async {
+      await startApp(tester, user: buyer, seed: () {
+        listings.listings
+          ..['a'] = makeListing('a', 's1', price: 300000)
+          ..['b'] = makeListing('b', 's1', price: 250000)
+          ..['c'] = makeListing('c', 's1', price: 400000)
+          ..['d'] = makeListing('d', 's1', price: 500000)
+          ..['gone'] = makeListing('gone', 's1', status: ListingStatus.sold);
+        saved.saved['u1'] = List.of(savedIds);
+      });
+      await tester.tap(find.text('Saved'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the heart on Browse saves a home and it shows on Saved', (tester) async {
+      await startApp(tester, user: buyer, seed: () => listings.listings['a'] = makeListing('a', 's1'));
+      await tester.tap(find.byTooltip('Save'));
+      await tester.pumpAndSettle();
+      expect(saved.saved['u1'], ['a']);
+      expect(find.byTooltip('Remove from saved'), findsOneWidget);
+
+      await tester.tap(find.text('Saved'));
+      await tester.pumpAndSettle();
+      expect(find.text('\$300,000'), findsOneWidget);
+    });
+
+    testWidgets('no saved homes shows how to save one', (tester) async {
+      await openSaved(tester);
+      expect(find.textContaining('Tap the heart'), findsOneWidget);
+    });
+
+    testWidgets("a sold saved home says so and can be removed", (tester) async {
+      await openSaved(tester, savedIds: ['gone', 'a']);
+      expect(find.text("This home isn't for sale anymore"), findsOneWidget);
+      await tapText(tester, 'Remove');
+      expect(saved.saved['u1'], ['a']);
+      expect(find.text("This home isn't for sale anymore"), findsNothing);
+    });
+
+    testWidgets('pick 2 homes and compare them, lowest price in green', (tester) async {
+      await openSaved(tester, savedIds: ['a', 'b', 'c']);
+      expect(find.textContaining('Compare ('), findsNothing); // needs 2 picks
+
+      await tester.tap(find.byType(Checkbox).at(0)); // a
+      await tester.tap(find.byType(Checkbox).at(1)); // b
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Compare (2)');
+
+      expect(find.text('Price per sq ft'), findsOneWidget);
+      final cheaper = tester.widget<Text>(find.text('\$250,000'));
+      final pricier = tester.widget<Text>(find.text('\$300,000'));
+      expect(cheaper.style?.color, Colors.green.shade700);
+      expect(pricier.style?.color, isNull);
+    });
+
+    testWidgets('you can only pick 3 to compare', (tester) async {
+      await openSaved(tester, savedIds: ['a', 'b', 'c', 'd']);
+      for (var i = 0; i < 4; i++) {
+        await tester.tap(find.byType(Checkbox).at(i));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('You can compare up to 3 homes.'), findsOneWidget);
+      expect(find.text('Compare (3)'), findsOneWidget);
     });
   });
 }

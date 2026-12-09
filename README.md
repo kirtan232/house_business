@@ -46,6 +46,10 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 * Search by city, ZIP, min and max price, beds (1+ to 4+), and home type. Results show cheapest first with a count
 * City search doesn't care about capitals, so "atlanta" finds Atlanta
 * Firestore filters by city and price, and the app checks ZIP, beds, and type
+* Tap the heart on any home (Browse, Search, or the listing page) to save it. Saved homes are in `users/{uid}/saved`
+* The Saved tab shows your saved homes, newest first. If a saved home gets sold or taken down it says so and you can remove it
+* Tick 2 or 3 saved homes and tap Compare to see them side by side: price, price per sq ft, sq ft, beds, baths, lot, year built, type, and city
+* In the compare table the best value in each row is green, like the lowest price or the most sq ft
 * More features coming as I build them
 
 ## How to run

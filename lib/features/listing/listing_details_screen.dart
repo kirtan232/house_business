@@ -7,6 +7,7 @@ import '../../core/maps.dart';
 import '../../core/widgets/centered_message.dart';
 import '../../core/widgets/listing_image.dart';
 import '../../core/widgets/listing_map.dart';
+import '../../core/widgets/save_button.dart';
 import '../../data/auth_repository.dart';
 import '../../data/listing_repository.dart';
 import '../../data/user_repository.dart';
@@ -72,6 +73,7 @@ class _Details extends ConsumerWidget {
           SliverAppBar(
             pinned: true,
             expandedHeight: 300,
+            actions: [if (!isMine) SaveButton(listingId: listing.id!)],
             flexibleSpace: FlexibleSpaceBar(background: _Gallery(photos: listing.photos)),
           ),
           SliverPadding(
