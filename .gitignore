@@ -70,5 +70,6 @@ firestore-debug.log
 ui-debug.log
 .firebase/
 
-# Kotlin build cache
+# Kotlin build cache and Gradle output
 android/.kotlin/
+android/build/

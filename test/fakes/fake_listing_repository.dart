@@ -43,6 +43,21 @@ class FakeListingRepository implements ListingRepository {
   @override
   Future<Listing?> getListing(String id) async => listings[id];
 
+  // Like the rules: other people's drafts, sold, and archived homes come back as null.
+  String? viewerId;
+
+  Listing? _visible(String id) {
+    final l = listings[id];
+    if (l == null) return null;
+    return l.isPublished || l.sellerId == viewerId ? l : null;
+  }
+
+  @override
+  Stream<Listing?> watchListing(String id) async* {
+    yield _visible(id);
+    yield* _changes.stream.map((_) => _visible(id));
+  }
+
   @override
   Stream<List<Listing>> watchMyListings(String sellerId) async* {
     yield _mine(sellerId);

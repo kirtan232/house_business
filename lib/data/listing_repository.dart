@@ -31,6 +31,9 @@ abstract class ListingRepository {
 
   Future<Listing?> getListing(String id);
 
+  // Live copy of one listing. Emits null if it doesn't exist or you can't see it (someone else's draft).
+  Stream<Listing?> watchListing(String id);
+
   // Every listing this seller made, newest change first.
   Stream<List<Listing>> watchMyListings(String sellerId);
 
@@ -67,6 +70,24 @@ class FirebaseListingRepository implements ListingRepository {
       if (e.code == 'permission-denied') return null;
       throw ListingFailure(_friendly(e));
     }
+  }
+
+  @override
+  Stream<Listing?> watchListing(String id) {
+    final controller = StreamController<Listing?>();
+    final sub = _listings.doc(id).snapshots().listen(
+      (snap) => controller.add(Listing.fromMap(snap.id, snap.data())),
+      onError: (Object e) {
+        // The rules hide drafts and archived homes from buyers. Show that as "not found".
+        if (e is FirebaseException && e.code == 'permission-denied') {
+          controller.add(null);
+        } else {
+          controller.addError(const ListingFailure("Can't load this home. Check your internet connection."));
+        }
+      },
+    );
+    controller.onCancel = sub.cancel;
+    return controller.stream;
   }
 
   @override
