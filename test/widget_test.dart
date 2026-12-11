@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:house_business/core/maps.dart';
+import 'package:house_business/core/settings.dart';
 import 'package:house_business/core/widgets/listing_image.dart';
 import 'package:house_business/core/widgets/listing_map.dart';
 import 'package:house_business/data/auth_repository.dart';
@@ -63,7 +65,12 @@ Listing makeListing(String id, String sellerId,
     );
 
 // buyer@test.com already has a buyer profile. New accounts have none.
-Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? seed}) async {
+late SharedPreferences prefs;
+
+Future<void> startApp(WidgetTester tester,
+    {AuthUser? user, void Function()? seed, Map<String, Object> savedSettings = const {}}) async {
+  SharedPreferences.setMockInitialValues(savedSettings);
+  prefs = await SharedPreferences.getInstance();
   auth = FakeAuthRepository(startUser: user);
   users = FakeUserRepository()
     ..addProfile('uid-buyer@test.com', 'Bob Buyer', UserRole.buyer)
@@ -83,6 +90,7 @@ Future<void> startApp(WidgetTester tester, {AuthUser? user, void Function()? see
   seed?.call();
   await tester.pumpWidget(ProviderScope(
     overrides: [
+      sharedPrefsProvider.overrideWithValue(prefs),
       authRepositoryProvider.overrideWithValue(auth),
       userRepositoryProvider.overrideWithValue(users),
       listingRepositoryProvider.overrideWithValue(listings),
@@ -1212,6 +1220,46 @@ void main() {
       await tapText(tester, 'Cancel');
       await tapText(tester, 'Cancel viewing');
       expect(viewings.viewings.single.status, ViewingStatus.cancelled);
+    });
+  });
+
+  group('settings', () {
+    const buyer = AuthUser(uid: 'u1', email: 'buyer@test.com');
+
+    ThemeMode appTheme(WidgetTester tester) =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+
+    Future<void> openSettings(WidgetTester tester, {Map<String, Object> savedSettings = const {}}) async {
+      await startApp(tester, user: buyer, savedSettings: savedSettings);
+      await tester.tap(find.byIcon(Icons.person_outline));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Settings'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the gear on Profile opens Settings, and Dark switches the app and is saved', (tester) async {
+      await openSettings(tester);
+      expect(find.text('Appearance'), findsOneWidget);
+      expect(appTheme(tester), ThemeMode.system);
+
+      await tapText(tester, 'Dark');
+      expect(appTheme(tester), ThemeMode.dark);
+      expect(prefs.getString('theme'), 'dark');
+    });
+
+    testWidgets('large text and sounds are saved', (tester) async {
+      await openSettings(tester);
+      await tapText(tester, 'Large text');
+      await tapText(tester, 'Sounds'); // on by default, so this turns it off
+      expect(prefs.getBool('largeText'), isTrue);
+      expect(prefs.getBool('sounds'), isFalse);
+    });
+
+    testWidgets('saved settings are used when the app opens', (tester) async {
+      await openSettings(tester, savedSettings: {'theme': 'light', 'largeText': true});
+      expect(appTheme(tester), ThemeMode.light);
+      final largeText = tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, 'Large text'));
+      expect(largeText.value, isTrue);
     });
   });
 }

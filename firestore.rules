@@ -171,8 +171,10 @@ service cloud.firestore {
     // ---------- viewings ----------
 
     match /viewings/{viewingId} {
+      // Written as two == checks so Firestore can allow the list queries
+      // (where buyerId == me, and where sellerId == me) on the Viewings tab.
       allow read: if signedIn()
-        && request.auth.uid in [resource.data.buyerId, resource.data.sellerId];
+        && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid);
 
       // Created only by the bookViewing Cloud Function (it uses a transaction).
       allow create, delete: if false;

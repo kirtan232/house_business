@@ -10,7 +10,7 @@ class ListingCard extends StatelessWidget {
 
   final Listing listing;
   final VoidCallback onTap;
-  final Widget? trailing; // the save heart goes here later
+  final Widget? trailing; // the save heart, or a checkbox on the Saved tab
 
   // Listed in the last 7 days.
   bool get _isNew {

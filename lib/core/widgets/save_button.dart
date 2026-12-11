@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/auth_repository.dart';
 import '../../data/saved_repository.dart';
+import '../settings.dart';
 
 // Heart that saves or unsaves a home.
 class SaveButton extends ConsumerWidget {
@@ -22,6 +23,7 @@ class SaveButton extends ConsumerWidget {
       onPressed: () {
         final uid = ref.read(authRepositoryProvider).currentUser?.uid;
         if (uid == null) return;
+        playTapSound(ref);
         final repo = ref.read(savedRepositoryProvider);
         final change = saved ? repo.unsave(uid, listingId) : repo.save(uid, listingId);
         change.catchError((Object _) {
