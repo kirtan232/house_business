@@ -186,11 +186,10 @@ There are 209 tests and they all pass.
 
 ## Known limitations
 
-* Android only. I did not set up or test iOS
-* No push notifications. You see new messages and viewing updates when you open the app
-* Search checks ZIP, beds, and type on the phone after Firestore filters by city and price. That is fine for a few hundred homes but would be slow with thousands
-* Similar Homes compares against up to 200 published homes on the phone, for the same reason
-* The Similar Homes ground truth is made by a simple rule, not by people. See Similar Homes above
-* The map needs a Google Maps API key in `android/local.properties`. Without it the map is blank, but Open in Google Maps still works
-* The sample homes and photos are made up for testing. The photos are free CC0 or public domain images
-* No unread message count, and no way to delete your account in the app
+* Only made and tested for Android, not iOS
+* No push notifications, so you only see new messages and viewing updates when you open the app
+* Search and Similar Homes do part of the work on the phone, which is fine for a few hundred homes but would get slow with thousands
+* The Similar Homes test uses a simple rule instead of real people picking similar homes
+* The map needs a Google Maps API key. Without it the map is blank, but Open in Google Maps still works
+* The sample homes are made up for testing
+* No unread message count and no way to delete your account
