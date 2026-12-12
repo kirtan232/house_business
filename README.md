@@ -4,6 +4,21 @@ This is a Flutter and Firebase app for buying and selling homes. Sellers post li
 
 Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House Marketplace).
 
+## Links
+
+* APK: [Releases page](https://github.com/kirtan232/house_business/releases)
+* Slides: [HouseBusiness_Final_Demo.pptx](HouseBusiness_Final_Demo.pptx)
+* Demo video: [YouTube](https://youtu.be/IfInRX0-AYQ)
+* AI usage log: [AI_Usage_Log.md](AI_Usage_Log.md)
+
+## Install the APK
+
+* Tested on the Android Emulator (Android 17 / API 37, x86_64), built with Flutter 3.47.2
+* Download `app-release.apk` from the Releases page
+* On the phone, open the file and allow "Install unknown apps" if it asks
+* Open HouseBusiness and sign up with any email, or use Continue with Google. Pick buyer to browse and book, or seller to post homes
+* It needs internet. The homes and photos come from Firebase
+
 ## What the app does
 
 * Log in, sign up, and reset your password with email (Firebase Auth)
@@ -168,13 +183,17 @@ These are in `firestore.indexes.json`.
 * `lib/main.dart` - starts Firebase and the app
 * `lib/core/router.dart` - all the routes and the 5 bottom tabs
 * `lib/core/theme.dart` - colors and the app look
-* `lib/models/` - the user and listing data
-* `lib/data/` - talks to Firebase (auth, users, listings) and the geocoder
+* `lib/core/similar_homes.dart` - the Similar Homes scoring
+* `lib/core/settings.dart` - light/dark mode, large text, and sounds
+* `lib/models/` - the user, listing, chat, and viewing data
+* `lib/data/` - talks to Firebase (auth, users, listings, photos, saved, chats, viewings) and the geocoder
 * `lib/features/` - one folder per part of the app (auth, browse, listing, saved, messages, viewings, seller, profile)
+* `test/` - app tests, with fake repositories in `test/fakes/`
 * `rules_test/` - security rules tests that run in the Firebase emulator
 * `seed/` - script that adds the 60 sample homes
 * `functions/` - Cloud Functions for booking and chat previews, with their tests
-* `docs/` - proposal and wireframes
+* `AI_Usage_Log.md` - where and how I used AI
+* `HouseBusiness_Final_Demo.pptx` - the final slides
 
 ## Tests
 
