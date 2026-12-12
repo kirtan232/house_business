@@ -14,7 +14,7 @@ Made by Kirtan Patel (solo, undergraduate track). Topic is PropertyPulse (House 
 ## Install the APK
 
 * Tested on the Android Emulator (Android 17 / API 37, x86_64), built with Flutter 3.47.2
-* Download `app-release.apk` from the Releases page
+* Download `HouseBusiness-v1.0.0.apk` from the Releases page
 * On the phone, open the file and allow "Install unknown apps" if it asks
 * Open HouseBusiness and sign up with any email, or use Continue with Google. Pick buyer to browse and book, or seller to post homes
 * It needs internet. The homes and photos come from Firebase
